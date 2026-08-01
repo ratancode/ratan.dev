@@ -48,18 +48,18 @@
       margin: 2em 0;
     }
 
-    /* --- Mobile Optimization --- */
+    /* Mobile adjustments: keep photo next to text */
     @media (max-width: 600px) {
       img.profile {
-        width: 5em;
-        height: 5em;
-        float: none;
-        display: block;
-        margin: 0 auto 1em auto;
+        width: 5.5em;         /* Slightly smaller so it doesn't take over mobile screen width */
+        height: 5.5em;
+        float: left;          /* Keeps photo on the left */
+        margin-right: 1em;   /* Space between photo and bio text */
+        margin-bottom: 0.2em;
       }
 
       .header-bio {
-        text-align: center;
+        text-align: left;     /* Keeps text left-aligned next to photo */
       }
     }
   </style>
