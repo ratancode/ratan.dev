@@ -30,20 +30,32 @@
       color: #63a4ff;
     }
 
+    /* --- Flexbox Header Layout --- */
+    .header-bio {
+      display: flex;
+      align-items: flex-start; /* Aligns top of image perfectly with top of text */
+      gap: 1.5em;              /* Space between photo and text */
+    }
+
     img.profile {
       width: 8em;
       height: 8em;
       border-radius: 4px;
       object-fit: cover;
-      float: left;
-      margin-right: 1.5em;
-      margin-bottom: 1em;
+      flex-shrink: 0;          /* Prevents image from shrinking */
     }
 
-    .header-bio::after {
-      content: "";
-      display: table;
-      clear: both;
+    .header-info {
+      flex: 1;                 /* Takes remaining width */
+    }
+
+    .header-info h1 {
+      margin: 0 0 0.2em 0;     /* Removes top default margin so name starts at top of photo */
+      line-height: 1.1;
+    }
+
+    .header-info p {
+      margin: 0.3em 0;
     }
 
     hr {
@@ -54,16 +66,13 @@
 
     /* --- Mobile Optimization --- */
     @media (max-width: 600px) {
-      img.profile {
-        width: 5em;
-        height: 5em;
-        float: none;
-        display: block;
-        margin: 0 auto 1em auto;
+      .header-bio {
+        gap: 1em;
       }
 
-      .header-bio {
-        text-align: center;
+      img.profile {
+        width: 5.5em;
+        height: 5.5em;
       }
     }
   </style>
@@ -73,17 +82,20 @@
   <div class="container">
     <!-- Profile & Bio Section -->
     <div class="header-bio">
-      <img
-        class="profile"
-        alt="Profile picture of Ratan"
-        src="ratan_pic.png"
-      />
-      <h1 style="margin: 0; padding: 0.1em 0 0 0">Ratan Panjwani</h1>
-      <p style="margin: 0.3em 0;">Data Engineer</p>
-      <p style="margin: 0.3em 0;">
-        <a href="mailto:ratanpanjwani22@gmail.com">Email</a> |
-        <a href="https://www.linkedin.com/in/ratan-panjwani" target="_blank" rel="noopener">LinkedIn</a>
-      </p>
+      <a href="index.html">
+        <img class="profile" alt="Profile picture of Ratan" src="ratan_pic.png" />
+      </a>
+
+      <div class="header-info">
+        <h1>
+          <a href="index.html" style="color: inherit; text-decoration: none;">Ratan Panjwani</a>
+        </h1>
+        <p>Data Engineer</p>
+        <p>
+          <a href="mailto:ratanpanjwani22@gmail.com">Email</a> |
+          <a href="https://www.linkedin.com/in/ratan-panjwani" target="_blank" rel="noopener">LinkedIn</a>
+        </p>
+      </div>
     </div>
 
     <hr />
