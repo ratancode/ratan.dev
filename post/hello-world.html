@@ -1,90 +1,25 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hello World - Ratan Panjwani</title>
-  <link rel="alternate" type="application/rss+xml" title="Ratan Panjwani" href="../index.html">
-  <link type="text/css" rel="stylesheet" href="../style.css">
-  <link type="text/css" rel="stylesheet" href="../prism.css">
-  <style>
-    body {
-      background-color: #000;
-      color: #ddd;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      margin: 0;
-      padding: 2em 1em;
-    }
-
-    .container {
-      max-width: 42em;
-      margin: 0 auto;
-    }
-
-    a {
-      color: #63a4ff;
-    }
-
-    /* --- Flexbox Header Layout --- */
-    .header-bio {
-      display: flex;
-      align-items: flex-start; /* Aligns top of image perfectly with top of text */
-      gap: 1.5em;              /* Space between photo and text */
-    }
-
-    img.profile {
-      width: 8em;
-      height: 8em;
-      border-radius: 4px;
-      object-fit: cover;
-      flex-shrink: 0;          /* Prevents image from shrinking */
-    }
-
-    .header-info {
-      flex: 1;                 /* Takes remaining width */
-    }
-
-    .header-info h1 {
-      margin: 0 0 0.2em 0;     /* Removes top default margin so name starts at top of photo */
-      line-height: 1.1;
-    }
-
-    .header-info p {
-      margin: 0.3em 0;
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid #333;
-      margin: 2em 0;
-    }
-
-    /* --- Mobile Optimization --- */
-    @media (max-width: 600px) {
-      .header-bio {
-        gap: 1em;
-      }
-
-      img.profile {
-        width: 5.5em;
-        height: 5.5em;
-      }
-    }
-  </style>
+  <link rel="alternate" type="application/rss+xml" title="Ratan Panjwani" href="../rss.xml" />
+  <link rel="stylesheet" type="text/css" href="../style.css" />
+  <link rel="stylesheet" type="text/css" href="../prism.css" />
 </head>
 <body>
 
   <div class="container">
     <!-- Header / Bio Section -->
-    <div class="header-bio">
-        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener">
-            <img class="profile" alt="Profile picture of Ratan" src="../ratan_pic.png" />
-        </a>
+    <header class="header-bio">
+      <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener">
+        <img class="profile" alt="Profile picture of Ratan" src="../ratan_pic.png" />
+      </a>
 
       <div class="header-info">
         <h1>
-          <a href="index.html" style="color: inherit; text-decoration: none;">Ratan Panjwani</a>
+          <a href="../index.html" style="color: inherit; text-decoration: none;">Ratan Panjwani</a>
         </h1>
         <p>Data Engineer</p>
         <p>
@@ -92,39 +27,42 @@
           <a href="https://www.linkedin.com/in/ratan-panjwani" target="_blank" rel="noopener">LinkedIn</a>
         </p>
       </div>
-    </div>
-    <hr>
+    </header>
+
+    <hr />
 
     <!-- Main Post Content -->
-    <div class="post">
-      <!-- Back Arrow Link Above Title -->
+    <main class="post">
       <a href="../index.html" class="back-link">← Home Page</a>
       <h1>Hello World</h1>
+
       <p>
-          This is my very first blog post on my new website (<a href="https://ratan.dev">ratan.dev</a>).I've been holding on to this domain for a couple of years now but never got around to making use of it until now.
-      </p>
-      <p>
-          I'd like to give a shoutout to <a href="https://andrewkelley.me/">andrewkelley.me</a> for this blog template.
-          I've always been on the lookout for the perfect minimalist blog template, and I think I've finally found the one!
-          It's just a few HTML files on a dark background. It's as minimalist as a blog website can be, and I absolutely love it! <a href="https://github.com/ratancode/ratan.dev"> The code is pulished here. </a>
+        This is my very first blog post on my new website (<a href="https://ratan.dev">ratan.dev</a>). I've been holding on to this domain for a couple of years now but never got around to making use of it until now.
       </p>
 
       <p>
-          As of writing this, this is no specific intention of what sort of stuff I'd like to publish on this blog, it can either act as series of short blogs, similar to blog published by
-          <a href="https://cassidoo.co/blog/">cassidoo.co</a> or long form posts related to data engineering. I haven't decided right not, at this point, I'm just glad that I have a blog all setup for me to document and share useful information.
+        I'd like to give a shoutout to <a href="https://andrewkelley.me/">andrewkelley.me</a> for this blog template.
+        I've always been on the lookout for the perfect minimalist blog template, and I think I've finally found the one!
+        It's just a few HTML files on a dark background. It's as minimalist as a blog website can be, and I absolutely love it! <a href="https://github.com/ratancode/ratan.dev">The code is published here.</a>
       </p>
-      <p>
-          While, I do make use of LLM's to assist in software development, I'll be using none of it to write on this blog. The ability to write and form cohorent sentences is too precious to me, and I'm very concered that using LLM's would degrade this basic ability to document my thoughts.
-      </p>
-    </div>
 
-    <hr>
+      <p>
+        As of writing this, there is no specific intention of what sort of stuff I'd like to publish on this blog. It can either act as a series of short blogs, similar to blogs published by
+        <a href="https://cassidoo.co/blog/">cassidoo.co</a>, or long-form posts related to data engineering. I haven't decided right now—at this point, I'm just glad that I have a blog all set up for me to document and share useful information.
+      </p>
+
+      <p>
+        While I do make use of LLMs to assist in software development, I'll be using none of it to write on this blog. The ability to write and form coherent sentences is too precious to me, and I'm very concerned that using LLMs would degrade this basic ability to document my thoughts.
+      </p>
+    </main>
+
+    <hr />
 
     <!-- Footer -->
-    <p>
-        Thanks for reading my blog post. <br>
-    </p>
-    <p><a href="../index.html">← Home Page</a></p>
+    <footer>
+      <p>Thanks for reading my blog post.</p>
+      <p><a href="../index.html">← Home Page</a></p>
+    </footer>
   </div>
 
 </body>

@@ -1,90 +1,20 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ratan Panjwani</title>
-  <link
-    rel="alternate"
-    type="application/rss+xml"
-    title="Ratan Panjwani"
-    href="/rss.xml"
-    />
-  <link type="text/css" rel="stylesheet" href="style.css" />
-  <style>
-    body {
-      background-color: #000;
-      color: #ddd;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      margin: 0;
-      padding: 2em 1em;
-    }
-
-    .container {
-      max-width: 42em;
-      margin: 0 auto;
-    }
-
-    a {
-      color: #63a4ff;
-    }
-
-    /* --- Flexbox Header Layout --- */
-    .header-bio {
-      display: flex;
-      align-items: flex-start; /* Aligns top of image perfectly with top of text */
-      gap: 1.5em;              /* Space between photo and text */
-    }
-
-    img.profile {
-      width: 8em;
-      height: 8em;
-      border-radius: 4px;
-      object-fit: cover;
-      flex-shrink: 0;          /* Prevents image from shrinking */
-    }
-
-    .header-info {
-      flex: 1;                 /* Takes remaining width */
-    }
-
-    .header-info h1 {
-      margin: 0 0 0.2em 0;     /* Removes top default margin so name starts at top of photo */
-      line-height: 1.1;
-    }
-
-    .header-info p {
-      margin: 0.3em 0;
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid #333;
-      margin: 2em 0;
-    }
-
-    /* --- Mobile Optimization --- */
-    @media (max-width: 600px) {
-      .header-bio {
-        gap: 1em;
-      }
-
-      img.profile {
-        width: 5.5em;
-        height: 5.5em;
-      }
-    }
-  </style>
+  <link rel="alternate" type="application/rss+xml" title="Ratan Panjwani" href="/rss.xml" />
+  <link rel="stylesheet" type="text/css" href="style.css" />
 </head>
 <body>
 
   <div class="container">
-    <!-- Profile & Bio Section -->
-    <div class="header-bio">
-        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener">
-            <img class="profile" alt="Profile picture of Ratan" src="ratan_pic.png" />
-        </a>
+    <!-- Header / Bio -->
+    <header class="header-bio">
+      <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener">
+        <img class="profile" alt="Profile picture of Ratan" src="ratan_pic.png" />
+      </a>
 
       <div class="header-info">
         <h1>
@@ -96,12 +26,12 @@
           <a href="https://www.linkedin.com/in/ratan-panjwani" target="_blank" rel="noopener">LinkedIn</a>
         </p>
       </div>
-    </div>
+    </header>
 
     <hr />
 
     <!-- Blog Posts Section -->
-    <div>
+    <main>
       <h2>Blog Posts</h2>
       <ul>
         <li>
@@ -109,7 +39,7 @@
           <a href="post/hello-world.html">Hello World</a>
         </li>
       </ul>
-    </div>
+    </main>
   </div>
 
 </body>
