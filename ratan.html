@@ -1,95 +1,104 @@
 <!doctype html>
 <html>
-    <head>
-        <meta charset="utf-8" />
-        <title>Ratan Panjwani</title>
-        <link
-            rel="alternate"
-            type="application/rss+xml"
-            title="Ratan Panjwani"
-            href="/rss.xml"
-        />
-        <link type="text/css" rel="stylesheet" href="style.css" />
-        <style type="text/css">
-            img.profile {
-                width: 10em;
-                float: left;
-                padding: 1em;
-            }
-            h2 {
-                padding: 0;
-                margin: 0;
-            }
-            .dark {
-                display: none;
-            }
-            ul {
-                list-style: none;
-                margin: 0;
-                padding: 0.5em;
-            }
-            li {
-                margin: 0;
-                padding: 0.1em;
-            }
-            .thumbnail {
-                float: left;
-                clear: both;
-                margin: 0 1em 2em 0;
-                padding: 0;
-            }
-            .jam {
-                clear: both;
-            }
-            .popular {
-                background-color: #e66c00;
-                color: white;
-                border-radius: 1em;
-                padding: 0.2em;
-            }
-            @media (prefers-color-scheme: dark) {
-                .dark {
-                    display: block;
-                }
-                .light {
-                    display: none;
-                }
-                .popular {
-                    background-color: #ec903f;
-                    color: black;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <!-- Profile & Bio Section -->
-        <div style="max-width: 42em; margin: 0; padding: 0">
-            <img
-                class="profile light"
-                alt="Bright profile picture of Andrew"
-                src="/img/profile-flowers.jpg"
-            />
-            <img
-                class="profile dark"
-                alt="Dark profile picture of Andrew"
-                src="ratan_pic.png"/>
-            <h1 style="margin: 0; padding: 0.3em 0 0 0">Ratan Panjwani</h1>
-            <p>Data Engineer</p>
-            <p>
-                <a href="mailto:ratanpanjwani22@gmail.com">Email</a> |
-                <a href="https://www.linkedin.com/in/ratan-panjwani">Linkedin</a>
-            </p>
-        </div>
+<head>
+  <meta charset="utf-8" />
+  <title>Ratan Panjwani</title>
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title="Ratan Panjwani"
+    href="/rss.xml"
+  />
+  <link type="text/css" rel="stylesheet" href="style.css" />
+  <style type="text/css">
+    body {
+      background-color: #000;
+      color: #ddd;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 2em 1em;
+    }
 
-        <!-- Blog Posts Column -->
-        <div style="clear: both; float: left; padding: 1em">
-            <h2>Blog Posts</h2>
-            <ul>
-                <li>
-                    2026 Aug 01 -
-                    <a href="post/fake-website.html">Placeholder title name.</a>
-                </li>
-            </ul>
-        </div>
-    </body>
+    .container {
+      max-width: 42em;
+      margin: 0 auto;
+    }
+
+    a {
+      color: #63a4ff;
+    }
+
+    img.profile {
+      width: 8em;
+      height: 8em;
+      border-radius: 4px; /* Square with subtle rounded corners (set to 0 for crisp sharp square) */
+      object-fit: cover;
+      float: left;
+      margin-right: 1.5em;
+      margin-bottom: 1em;
+    }
+
+    h2 {
+      padding: 0;
+      margin: 1em 0 0.5em 0;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      margin: 0;
+      padding: 0.3em 0;
+    }
+
+    .header-bio::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #333;
+      margin: 2em 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Profile & Bio Section -->
+    <div class="header-bio">
+      <img
+        class="profile"
+        alt="Profile picture of Ratan"
+        src="ratan_pic.png"
+      />
+      <h1 style="margin: 0; padding: 0.1em 0 0 0">Ratan Panjwani</h1>
+      <p style="margin: 0.3em 0;">Data Engineer</p>
+      <p style="margin: 0.3em 0;">
+        <a href="mailto:ratanpanjwani22@gmail.com">Email</a> |
+        <a href="https://www.linkedin.com/in/ratan-panjwani" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </div>
+
+    <hr />
+
+    <!-- Blog Posts Section -->
+    <div>
+      <h2>Blog Posts</h2>
+      <ul>
+        <li>
+          2026 Aug 01 -
+          <a href="post/hello-world.html">Hello World.</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</body>
 </html>
