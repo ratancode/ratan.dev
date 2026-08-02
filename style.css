@@ -157,8 +157,8 @@ main h2 {
 }
 
 img.profile {
-  width: 8rem;
-  height: 8rem;
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 4px;
   object-fit: cover;
   flex-shrink: 0;
@@ -167,15 +167,18 @@ img.profile {
 .header-info {
   flex: 1;
   min-width: 0;
+  align-self: flex-start;
 }
 
 .header-info h1 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.08rem;
   font-size: 2em;
+  line-height: 1.05;
 }
 
 .header-info p {
-  margin: 0.35rem 0;
+  margin: 0.12rem 0;
+  line-height: 1.35;
 }
 
 .site-title {
@@ -240,8 +243,8 @@ code {
   }
 
   img.profile {
-    width: 4.75rem;
-    height: 4.75rem;
+    width: 4.1rem;
+    height: 4.1rem;
   }
 
   .header-info h1 {
