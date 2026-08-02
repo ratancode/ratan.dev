@@ -299,8 +299,7 @@ def render_index(posts: list[Post]) -> str:
     <hr />
 
     <main>
-      <section aria-labelledby="blog-posts-title">
-        <h2 id="blog-posts-title">Blog Posts</h2>
+      <section>
         <ul class="post-list">
 {post_items}
         </ul>
