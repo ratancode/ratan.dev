@@ -55,10 +55,13 @@ body {
 
 .container {
   max-width: 42rem;
+  min-height: calc(100vh - 4rem);
   margin: 0 auto;
   padding: 0.35rem 0.85rem 0.5rem;
   border-left: 1px solid var(--grid-line);
   border-right: 1px solid var(--grid-line);
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -90,6 +93,10 @@ main,
 article,
 footer {
   display: block;
+}
+
+main {
+  flex: 1;
 }
 
 .post {
@@ -264,13 +271,14 @@ img.profile {
 
 .site-footer {
   color: var(--muted);
-  font-size: 0.97rem;
+  font-size: 0.8rem;
   padding-left: var(--content-rail);
   border-left: 1px solid var(--grid-line-strong);
 }
 
 .site-footer p {
-  margin: 0.12rem 0;
+  margin: 0.04rem 0;
+  line-height: 1.2;
 }
 
 .site-footer a {
@@ -302,10 +310,14 @@ code {
 @media (max-width: 600px) {
   body {
     padding: 1.5rem 1rem;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 
   .container {
+    min-height: calc(100vh - 3rem);
     padding: 0.25rem 0.55rem 0.4rem;
   }
 

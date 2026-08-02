@@ -274,8 +274,7 @@ def render_post(post: Post) -> str:
     <hr />
 
     <footer class="site-footer">
-      <p>Thanks for reading my blog post.</p>
-      <p><a href="../index.html">← Home Page</a></p>
+      <p>Ratan Panjwani © 2026</p>
     </footer>
   </div>
 </body>
@@ -312,6 +311,12 @@ def render_index(posts: list[Post]) -> str:
         </ul>
       </section>
     </main>
+
+    <hr />
+
+    <footer class="site-footer">
+      <p>Ratan Panjwani © 2026</p>
+    </footer>
   </div>
 </body>
 </html>
