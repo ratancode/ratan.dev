@@ -264,12 +264,12 @@ def base_header(home_href: str, image_src: str) -> str:
 
 def render_post(post: Post) -> str:
     body_html = markdown_to_html(post.body)
-    body = f'''{base_header("../index.html", "../ratan_pic.png")}
+    body = f'''{base_header("/", "../ratan_pic.png")}
 
     <hr />
 
     <main class="post">
-      <a href="../index.html" class="back-link">← Home Page</a>
+      <a href="/" class="back-link">← Home Page</a>
       <article>
         <header class="post-header">
           <h1>{html.escape(post.title)}</h1>
@@ -294,7 +294,7 @@ def render_index(posts: list[Post]) -> str:
         f'''          <li class="post-list-item">\n            <time datetime="{post.datetime_value}">{post.display_date}</time>\n            <span aria-hidden="true">—</span>\n            <a href="post/{post.slug}.html">{html.escape(post.title)}</a>\n          </li>'''
         for post in posts
     )
-    body = f'''{base_header("index.html", PROFILE_IMAGE)}
+    body = f'''{base_header("/", PROFILE_IMAGE)}
 
     <hr />
 
