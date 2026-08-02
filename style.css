@@ -56,8 +56,6 @@ body {
   min-height: calc(100vh - 4rem);
   margin: 0 auto;
   padding: 0.35rem 0.85rem 0.5rem;
-  border-left: 1px solid var(--grid-line);
-  border-right: 1px solid var(--grid-line);
   display: flex;
   flex-direction: column;
 }
@@ -108,11 +106,16 @@ main {
   max-width: 42rem;
 }
 
-main > section,
 .post article,
-.site-footer {
+.site-footer,
+.post-list-section {
   padding-left: var(--content-rail);
   border-left: 1px solid var(--grid-line-strong);
+}
+
+.post-list-section {
+  border-left: 0;
+  padding-left: 0;
 }
 
 .back-link {
@@ -192,7 +195,7 @@ main h2,
 
 .post-list-item a {
   position: relative;
-  padding-left: 0.75rem;
+  padding-left: 0.55rem;
 }
 
 .post-list-item a::before {
@@ -229,8 +232,7 @@ img.profile {
 .header-info {
   min-width: 0;
   align-self: flex-start;
-  padding-left: var(--content-rail);
-  border-left: 1px solid var(--grid-line-strong);
+  padding-left: 0.6rem;
 }
 
 .header-info h1 {
@@ -325,7 +327,7 @@ code {
 
   .header-info {
     min-width: 0;
-    padding-left: 0.38rem;
+    padding-left: 0.28rem;
   }
 
   .header-info h1 {
@@ -343,8 +345,12 @@ code {
     font-size: 0.84rem;
   }
 
-  :is(main > section, .post article, .site-footer) {
+  :is(.post article, .site-footer, .post-list-section) {
     padding-left: var(--content-rail-mobile);
+  }
+
+  .post-list-section {
+    padding-left: 0;
   }
 }
 

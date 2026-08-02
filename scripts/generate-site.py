@@ -299,7 +299,7 @@ def render_index(posts: list[Post]) -> str:
     <hr />
 
     <main>
-      <section>
+      <section class="post-list-section">
         <ul class="post-list">
 {post_items}
         </ul>
