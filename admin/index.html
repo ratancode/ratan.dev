@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publish Post - Ratan Panjwani</title>
+  <link rel="stylesheet" type="text/css" href="../style.css" />
+  <style>
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #333;
+      background: #111;
+      color: #ddd;
+    }
+
+    textarea {
+      min-height: 20rem;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.7rem 1rem;
+      border: 1px solid #444;
+      background: #161616;
+      color: #ddd;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #666;
+    }
+
+    .help-text,
+    #status {
+      color: #aaa;
+    }
+
+    .success {
+      color: #9fd49f;
+    }
+
+    .error {
+      color: #ff8d8d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-bio">
+      <div class="header-info">
+        <h1><a class="site-title" href="../index.html">Ratan Panjwani</a></h1>
+        <p class="tagline">Publish a new blog post</p>
+      </div>
+    </header>
+
+    <hr />
+
+    <main>
+      <p class="help-text">
+        Write in a simple markdown-style format. Supported: headings (`#`), bullet lists (`- item`), code blocks (triple backticks), paragraphs, and links like `[text](url)`.
+      </p>
+
+      <form id="post-form">
+        <label>
+          Title
+          <input id="title" name="title" type="text" required />
+        </label>
+
+        <label>
+          Date
+          <input id="date" name="date" type="date" required />
+        </label>
+
+        <label>
+          Description
+          <input id="description" name="description" type="text" maxlength="200" required />
+        </label>
+
+        <label>
+          Body
+          <textarea id="body" name="body" required placeholder="# Heading\n\nWrite your post here.\n\n- Bullet one\n- Bullet two\n\n```\ncode sample\n```"></textarea>
+        </label>
+
+        <div class="admin-actions">
+          <button type="submit">Publish Post</button>
+          <a href="../index.html">Back to site</a>
+        </div>
+
+        <p id="status" aria-live="polite"></p>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('post-form');
+    const status = document.getElementById('status');
+    const dateInput = document.getElementById('date');
+
+    fetch('/api/defaults')
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.date) {
+          dateInput.value = data.date;
+        }
+      })
+      .catch(() => {
+        // ignore defaults failure
+      });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.className = '';
+      status.textContent = 'Publishing...';
+
+      const payload = {
+        title: document.getElementById('title').value,
+        date: document.getElementById('date').value,
+        description: document.getElementById('description').value,
+        body: document.getElementById('body').value,
+      };
+
+      try {
+        const response = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to publish post');
+        }
+        status.className = 'success';
+        status.innerHTML = `${data.message}. <a href="../${data.html}">Open post</a>`;
+        form.reset();
+        fetch('/api/defaults')
+          .then((defaultResponse) => defaultResponse.json())
+          .then((defaultData) => {
+            if (defaultData.date) {
+              dateInput.value = defaultData.date;
+            }
+          });
+      } catch (error) {
+        status.className = 'error';
+        status.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
