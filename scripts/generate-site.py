@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "posts"
 POST_DIR = ROOT / "post"
@@ -45,11 +47,7 @@ class Post:
     @property
     def display_date(self) -> str:
         year, month, day = self.date.split("-")
-        month_name = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-        ][int(month) - 1]
-        return f"{year} {month_name} {day}"
+        return f"{year} {MONTHS[int(month) - 1]} {day}"
 
     @property
     def iso_datetime(self) -> str:
@@ -142,14 +140,17 @@ def render_code_block(lines: list[str]) -> str:
     return f"      <pre><code>{code}</code></pre>"
 
 
+def wrap(tag: str, content: str, indent: str = "      ") -> str:
+    return f"{indent}<{tag}>{content}</{tag}>"
+
+
 def render_list(items: list[str]) -> str:
-    rendered = "\n".join(f"        <li>{render_inline(item)}</li>" for item in items)
-    return f"      <ul>\n{rendered}\n      </ul>"
+    rendered = "\n".join(wrap("li", render_inline(item), "        ") for item in items)
+    return wrap("ul", f"\n{rendered}\n      ")
 
 
 def render_heading(level: int, text: str) -> str:
-    safe_level = min(max(level, 1), 6)
-    return f"      <h{safe_level}>{render_inline(text)}</h{safe_level}>"
+    return wrap(f"h{min(max(level, 1), 6)}", render_inline(text))
 
 
 def markdown_to_html(body: str) -> str:
@@ -164,7 +165,7 @@ def markdown_to_html(body: str) -> str:
         nonlocal paragraph_lines
         if paragraph_lines:
             text = " ".join(line.strip() for line in paragraph_lines)
-            output.append(f"      <p>{render_inline(text)}</p>")
+            output.append(wrap("p", render_inline(text)))
             paragraph_lines = []
 
     def flush_list() -> None:
@@ -222,6 +223,27 @@ def markdown_to_html(body: str) -> str:
     return "\n\n".join(output)
 
 
+def render_page(title: str, description: str, stylesheet_href: str, body: str, *, rss_href: str, prism_href: str | None = None) -> str:
+    prism_link = f'\n  <link rel="stylesheet" type="text/css" href="{prism_href}" />' if prism_href else ""
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{html.escape(description, quote=True)}" />
+  <title>{html.escape(title)}</title>
+  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="{rss_href}" />
+  <link rel="stylesheet" type="text/css" href="{stylesheet_href}" />{prism_link}
+</head>
+<body>
+  <div class="container">
+{body}
+  </div>
+</body>
+</html>
+'''
+
+
 def base_header(home_href: str, image_src: str) -> str:
     return f'''    <header class="header-bio">
       <a class="profile-link" href="{PROFILE_LINK}" target="_blank" rel="noopener" aria-label="Open profile link in a new tab">
@@ -242,20 +264,7 @@ def base_header(home_href: str, image_src: str) -> str:
 
 def render_post(post: Post) -> str:
     body_html = markdown_to_html(post.body)
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="{html.escape(post.description, quote=True)}" />
-  <title>{html.escape(post.title)} - {SITE_TITLE}</title>
-  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="../rss.xml" />
-  <link rel="stylesheet" type="text/css" href="../style.css" />
-  <link rel="stylesheet" type="text/css" href="../prism.css" />
-</head>
-<body>
-  <div class="container">
-{base_header("../index.html", "../ratan_pic.png")}
+    body = f'''{base_header("../index.html", "../ratan_pic.png")}
 
     <hr />
 
@@ -276,10 +285,8 @@ def render_post(post: Post) -> str:
     <footer class="site-footer">
       <p>Ratan Panjwani © 2026</p>
     </footer>
-  </div>
-</body>
-</html>
 '''
+    return render_page(f"{post.title} - {SITE_TITLE}", post.description, "../style.css", body, rss_href="../rss.xml", prism_href="../prism.css")
 
 
 def render_index(posts: list[Post]) -> str:
@@ -287,19 +294,7 @@ def render_index(posts: list[Post]) -> str:
         f'''          <li class="post-list-item">\n            <time datetime="{post.datetime_value}">{post.display_date}</time>\n            <span aria-hidden="true">—</span>\n            <a href="post/{post.slug}.html">{html.escape(post.title)}</a>\n          </li>'''
         for post in posts
     )
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="{html.escape(SITE_DESCRIPTION, quote=True)}" />
-  <title>{SITE_TITLE}</title>
-  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="/rss.xml" />
-  <link rel="stylesheet" type="text/css" href="style.css" />
-</head>
-<body>
-  <div class="container">
-{base_header("index.html", PROFILE_IMAGE)}
+    body = f'''{base_header("index.html", PROFILE_IMAGE)}
 
     <hr />
 
@@ -317,10 +312,8 @@ def render_index(posts: list[Post]) -> str:
     <footer class="site-footer">
       <p>Ratan Panjwani © 2026</p>
     </footer>
-  </div>
-</body>
-</html>
 '''
+    return render_page(SITE_TITLE, SITE_DESCRIPTION, "style.css", body, rss_href="/rss.xml")
 
 
 def render_rss(posts: list[Post]) -> str:

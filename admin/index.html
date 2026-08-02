@@ -122,50 +122,36 @@
     const form = document.getElementById('post-form');
     const status = document.getElementById('status');
     const dateInput = document.getElementById('date');
+    const readJson = (url, options) => fetch(url, options).then((response) => response.json().then((data) => ({ response, data })));
+    const loadDefaults = () =>
+      readJson('/api/defaults')
+        .then(({ data }) => {
+          if (data.date) dateInput.value = data.date;
+        })
+        .catch(() => {});
 
-    fetch('/api/defaults')
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.date) {
-          dateInput.value = data.date;
-        }
-      })
-      .catch(() => {
-        // ignore defaults failure
-      });
+    loadDefaults();
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       status.className = '';
       status.textContent = 'Publishing...';
 
-      const payload = {
-        title: document.getElementById('title').value,
-        date: document.getElementById('date').value,
-        description: document.getElementById('description').value,
-        body: document.getElementById('body').value,
-      };
+      const payload = Object.fromEntries(new FormData(form).entries());
 
       try {
-        const response = await fetch('/api/posts', {
+        const { response, data } = await readJson('/api/posts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        const data = await response.json();
         if (!response.ok) {
           throw new Error(data.error || 'Failed to publish post');
         }
         status.className = 'success';
         status.innerHTML = `${data.message}. <a href="../${data.html}">Open post</a>`;
         form.reset();
-        fetch('/api/defaults')
-          .then((defaultResponse) => defaultResponse.json())
-          .then((defaultData) => {
-            if (defaultData.date) {
-              dateInput.value = defaultData.date;
-            }
-          });
+        loadDefaults();
       } catch (error) {
         status.className = 'error';
         status.textContent = error.message;

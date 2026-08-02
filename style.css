@@ -1,14 +1,12 @@
-/* Base Styles */
 :root {
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #111111;
+  --bg: #000;
+  --surface: #111;
   --surface-soft: #1a1a1a;
-  --surface-elevated: #0d0d0d;
-  --text: #dddddd;
-  --muted: #aaaaaa;
-  --border: #333333;
-  --border-soft: #222222;
+  --text: #ddd;
+  --muted: #aaa;
+  --border: #333;
+  --border-soft: #222;
   --content-rail: 0.85rem;
   --content-rail-mobile: 0.65rem;
   --grid-line: rgba(255, 255, 255, 0.072);
@@ -78,9 +76,16 @@ a:hover {
 }
 
 a:focus-visible {
+  border-radius: 2px;
+}
+
+.profile-link {
+  border-radius: 4px;
+}
+
+a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 hr {
@@ -103,12 +108,9 @@ main {
   max-width: 42rem;
 }
 
-main > section {
-  padding-left: var(--content-rail);
-  border-left: 1px solid var(--grid-line-strong);
-}
-
-.post article {
+main > section,
+.post article,
+.site-footer {
   padding-left: var(--content-rail);
   border-left: 1px solid var(--grid-line-strong);
 }
@@ -130,7 +132,8 @@ main h2,
   letter-spacing: -0.02em;
 }
 
-.post-header h1 {
+.post-header h1,
+.site-footer p {
   margin: 0;
 }
 
@@ -147,11 +150,8 @@ main h2 {
   margin-bottom: 0.35rem;
 }
 
-.post article p,
-.post article ul,
-.post article pre {
-  margin-top: 0.45rem;
-  margin-bottom: 0.45rem;
+.post article :is(p, ul, pre) {
+  margin: 0.45rem 0;
 }
 
 .post-meta,
@@ -208,7 +208,6 @@ main h2 {
   background: var(--grid-line-strong);
 }
 
-/* Header & Profile Section */
 .header-bio {
   display: grid;
   grid-template-columns: 4.6rem 1fr;
@@ -220,7 +219,6 @@ main h2 {
 
 .profile-link {
   display: inline-flex;
-  border-radius: 4px;
 }
 
 img.profile {
@@ -272,12 +270,10 @@ img.profile {
 .site-footer {
   color: var(--muted);
   font-size: 0.8rem;
-  padding-left: var(--content-rail);
-  border-left: 1px solid var(--grid-line-strong);
 }
 
 .site-footer p {
-  margin: 0.04rem 0;
+  margin-top: 0.04rem;
   line-height: 1.2;
 }
 
@@ -285,7 +281,6 @@ img.profile {
   color: var(--link);
 }
 
-/* Code & Formatting */
 pre {
   overflow-x: auto;
   background-color: var(--surface);
@@ -306,7 +301,6 @@ code {
   color: #41ce41;
 }
 
-/* Responsive Styles */
 @media (max-width: 600px) {
   body {
     padding: 1.5rem 1rem;
@@ -333,7 +327,6 @@ code {
   }
 
   .header-info {
-    width: auto;
     min-width: 0;
     padding-left: 0.38rem;
   }
@@ -353,9 +346,7 @@ code {
     font-size: 0.84rem;
   }
 
-  main > section,
-  .post article,
-  .site-footer {
+  :is(main > section, .post article, .site-footer) {
     padding-left: var(--content-rail-mobile);
   }
 }
