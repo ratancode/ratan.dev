@@ -236,20 +236,24 @@ code {
 
   .header-bio {
     align-items: flex-start;
-    gap: 1rem;
+    gap: 0.8rem;
   }
 
   img.profile {
-    width: 5.5rem;
-    height: 5.5rem;
+    width: 4.75rem;
+    height: 4.75rem;
+  }
+
+  .header-info h1 {
+    font-size: 1.65rem;
+  }
+
+  .header-info p {
+    margin: 0.25rem 0;
   }
 }
 
 @media (max-width: 460px) {
-  .header-bio {
-    flex-direction: column;
-  }
-
   .post-list-item {
     gap: 0.3rem;
   }
