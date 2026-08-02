@@ -9,6 +9,10 @@
   --muted: #aaaaaa;
   --border: #333333;
   --border-soft: #222222;
+  --content-rail: 0.85rem;
+  --content-rail-mobile: 0.65rem;
+  --grid-line: rgba(255, 255, 255, 0.065);
+  --grid-line-strong: rgba(255, 255, 255, 0.13);
   --link: #63a4ff;
   --link-visited: #f690ff;
   --focus: #f4c542;
@@ -37,6 +41,10 @@ html {
 
 body {
   background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.6;
@@ -48,6 +56,9 @@ body {
 .container {
   max-width: 42rem;
   margin: 0 auto;
+  padding: 0.35rem 0.85rem 0.5rem;
+  border-left: 1px solid var(--grid-line);
+  border-right: 1px solid var(--grid-line);
 }
 
 a {
@@ -72,7 +83,7 @@ a:focus-visible {
 hr {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: 2rem 0;
+  margin: 1.35rem 0;
 }
 
 main,
@@ -85,6 +96,16 @@ footer {
   max-width: 42rem;
 }
 
+main > section {
+  padding-left: var(--content-rail);
+  border-left: 1px solid var(--grid-line-strong);
+}
+
+.post article {
+  padding-left: var(--content-rail);
+  border-left: 1px solid var(--grid-line-strong);
+}
+
 .back-link {
   display: inline-block;
   margin-bottom: 0.2rem;
@@ -92,7 +113,9 @@ footer {
 }
 
 .post-header {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.28rem;
+  border-bottom: 1px solid var(--grid-line);
 }
 
 main h2,
@@ -108,47 +131,84 @@ main h2 {
   margin-bottom: 0.75rem;
 }
 
+.post article h2,
+.post article h3,
+.post article h4,
+.post article h5,
+.post article h6 {
+  margin-top: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.post article p,
+.post article ul,
+.post article pre {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
 .post-meta,
 .tagline {
   color: var(--muted);
 }
 
 .post-meta {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.2;
-  opacity: 0.82;
+  margin: 0.04rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  opacity: 0.78;
 }
 
 .post-list {
   list-style: none;
   padding: 0;
-  margin: 0.3rem 0 0;
+  margin: 0.35rem 0 0;
+  border-top: 1px solid var(--grid-line-strong);
 }
 
 .post-list-item {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.32rem;
+  display: grid;
+  grid-template-columns: 7.25rem 1fr;
+  column-gap: 0.75rem;
   align-items: baseline;
-  padding: 0.14rem 0;
+  padding: 0.35rem 0;
   line-height: 1.5;
+  border-bottom: 1px solid var(--grid-line);
 }
 
-.post-list-item:last-child {
-  border-bottom: 0;
-}
-
-.post-list time {
+.post-list-item time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
+.post-list-item span {
+  display: none;
+}
+
+.post-list-item a {
+  position: relative;
+  padding-left: 0.75rem;
+}
+
+.post-list-item a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 1px;
+  background: var(--grid-line-strong);
+}
+
 /* Header & Profile Section */
 .header-bio {
-  display: flex;
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  column-gap: 1rem;
   align-items: flex-start;
-  gap: 1rem;
+  padding-bottom: 0.18rem;
+  border-bottom: 1px solid var(--grid-line);
 }
 
 .profile-link {
@@ -165,9 +225,10 @@ img.profile {
 }
 
 .header-info {
-  flex: 1;
   min-width: 0;
   align-self: flex-start;
+  padding-left: var(--content-rail);
+  border-left: 1px solid var(--grid-line-strong);
 }
 
 .header-info h1 {
@@ -204,6 +265,12 @@ img.profile {
 .site-footer {
   color: var(--muted);
   font-size: 0.97rem;
+  padding-left: var(--content-rail);
+  border-left: 1px solid var(--grid-line-strong);
+}
+
+.site-footer p {
+  margin: 0.12rem 0;
 }
 
 .site-footer a {
@@ -237,39 +304,46 @@ code {
     padding: 1.5rem 1rem;
   }
 
-  .header-bio {
-    align-items: flex-start;
-    gap: 0.7rem;
+  .container {
+    padding: 0.25rem 0.55rem 0.4rem;
   }
 
-  .profile-link {
-    flex: 0 0 3.75rem;
+  .header-bio {
+    grid-template-columns: 3.2rem 1fr;
+    column-gap: 0.55rem;
+    align-items: flex-start;
   }
 
   img.profile {
-    width: 3.75rem;
-    height: 3.75rem;
+    width: 3.2rem;
+    height: 3.2rem;
   }
 
   .header-info {
-    flex: 1 1 0;
-    width: 0;
+    width: auto;
     min-width: 0;
+    padding-left: 0.38rem;
   }
 
   .header-info h1 {
-    font-size: 1.15rem;
-    line-height: 1.08;
+    font-size: 1.22rem;
+    line-height: 1.03;
   }
 
   .header-info p {
-    margin: 0.12rem 0;
-    line-height: 1.25;
+    margin: 0.08rem 0;
+    line-height: 1.16;
   }
 
   .social-links {
-    gap: 0.28rem;
-    font-size: 0.95rem;
+    gap: 0.2rem;
+    font-size: 0.84rem;
+  }
+
+  main > section,
+  .post article,
+  .site-footer {
+    padding-left: var(--content-rail-mobile);
   }
 }
 
