@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Planner - Ratan Panjwani</title>
+<meta name="description" content="A compact daily planner from December 2 to the end of the year.">
+<link rel="stylesheet" type="text/css" href="../style.css">
+<style>
+  :root {
+    --panel: #0d0d0d; --ink: #ddd; --muted: #aaa; --line: #262626; --soft: #161616;
+    --accent: #63a4ff; --accent-soft: rgba(99,164,255,.14);
+    --done: #41ce41; --done-soft: rgba(65,206,65,.13);
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  body { font-size: 15px; line-height: 1.45; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 58rem; margin: 0 auto; padding: 0 0.85rem 2rem; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .back, .back:visited { font-size: 14px; color: var(--link); }
+  h1 { margin: 6px 0 2px; font-size: 1.48rem; letter-spacing: -.02em; }
+  .range { color: var(--muted); font-size: 14px; }
+  .stats { display: flex; gap: 18px; align-items: center; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  .bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--done)); transition: width .3s; }
+
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); }
+
+  /* Calendar */
+  .cal { padding: 14px; position: sticky; top: 16px; }
+  @media (max-width: 760px) { .cal { position: static; } }
+  .cal h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; }
+  .cal h2 span { color: var(--muted); font-weight: 400; }
+  .dow, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow div { font-size: 11px; color: var(--muted); text-align: center; padding-bottom: 4px; }
+  .day {
+    position: relative; aspect-ratio: 1; border: 1px solid transparent; border-radius: 9px;
+    background: var(--soft); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; font-variant-numeric: tabular-nums; padding: 0; transition: transform .08s, border-color .15s;
+  }
+  .day:hover { border-color: var(--line); transform: translateY(-1px); }
+  .day.blank { background: transparent; pointer-events: none; }
+  .day.past { opacity: .55; }
+  .day.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .day.sel { background: var(--accent); color: #000; font-weight: 600; opacity: 1; }
+  .day.alldone:not(.sel) { background: var(--done-soft); color: var(--done); }
+  .day .pips { position: absolute; bottom: 5px; height: 3px; width: 60%; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .day .pips i { display: block; height: 100%; background: var(--done); }
+  .day.sel .pips { background: rgba(0,0,0,.25); }
+  .day.sel .pips i { background: #000; }
+  .legend { display: flex; gap: 12px; margin-top: 12px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* Day panel */
+  .panel { padding: 18px 18px 10px; min-height: 380px; }
+  .ph { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .ph h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; flex: 1; }
+  .ph h2 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+  .nav-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 16px; line-height: 1; }
+  .nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .nav-btn:disabled { opacity: .35; cursor: default; }
+
+  form.add { display: flex; gap: 8px; margin-bottom: 12px; }
+  form.add input {
+    flex: 1; min-width: 0; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--soft); outline: none; transition: border-color .15s, background .15s;
+  }
+  form.add input:focus { border-color: var(--accent); background: var(--panel); }
+  form.add button { border: 0; border-radius: 6px; padding: 0 16px; background: var(--accent); color: #000; font-weight: 600; }
+
+  ul.tasks { list-style: none; margin: 0; padding: 0; }
+  ul.tasks li {
+    display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 9px;
+    border-bottom: 1px solid var(--line); animation: pop .18s ease-out;
+  }
+  ul.tasks li:last-child { border-bottom: 0; }
+  ul.tasks li:hover { background: var(--soft); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-3px); } }
+  .chk {
+    flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--muted);
+    background: transparent; display: grid; place-items: center; padding: 0; transition: all .15s;
+  }
+  .chk svg { width: 12px; height: 12px; opacity: 0; transition: opacity .15s; }
+  li.done .chk { background: var(--done); border-color: var(--done); }
+  li.done .chk svg { opacity: 1; }
+  .txt { flex: 1; min-width: 0; word-break: break-word; cursor: text; padding: 2px 0; }
+  li.done .txt { color: var(--muted); text-decoration: line-through; }
+  .txt[contenteditable="true"] { outline: 1px solid var(--accent); border-radius: 4px; padding: 2px 4px; }
+  .del { flex: none; border: 0; background: none; color: var(--muted); width: 26px; height: 26px; border-radius: 6px; opacity: 0; transition: opacity .15s; font-size: 18px; line-height: 1; }
+  ul.tasks li:hover .del, .del:focus { opacity: 1; }
+  .del:hover { color: #e03131; background: var(--accent-soft); }
+  @media (hover: none) { .del { opacity: .6; } }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 0 30px; font-size: 14px; }
+  .empty b { display: block; font-size: 28px; margin-bottom: 4px; }
+
+  .foot { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .foot .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ghost { border: 1px solid var(--line); background: transparent; border-radius: 7px; padding: 4px 9px; font-size: 12.5px; color: var(--muted); }
+  .ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--muted); }
+  .ghost:disabled { opacity: .4; cursor: default; }
+
+  .tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--panel); }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px); background: #ddd; color: #000; padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: all .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" href="/">← Home Page</a>
+      <h1>Daily Planner</h1>
+      <div class="range" id="range"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-done">0/0</b><span>Tasks done</span></div>
+      <div class="stat"><b id="s-left">0</b><span>Days left</span></div>
+    </div>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
+
+  <div class="grid">
+    <aside class="card cal">
+      <h2 id="cal-title"></h2>
+      <div class="dow"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
+      <div class="days" id="days"></div>
+      <div class="legend">
+        <span><i style="box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Today</span>
+        <span><i style="background:var(--done-soft);border:1px solid var(--done)"></i>All done</span>
+        <span><i style="background:var(--line)"></i>Progress</span>
+      </div>
+    </aside>
+
+    <main class="card panel">
+      <div class="ph">
+        <button class="nav-btn" id="prev" aria-label="Previous day">‹</button>
+        <h2 id="day-title"></h2>
+        <button class="nav-btn" id="next" aria-label="Next day">›</button>
+      </div>
+      <form class="add" id="add">
+        <input id="new" placeholder="Add a task and press Enter…" autocomplete="off" maxlength="200">
+        <button type="submit">Add</button>
+      </form>
+      <ul class="tasks" id="tasks"></ul>
+      <div class="empty" id="empty"><b>☀︎</b>Nothing planned yet. Add your first task above.</div>
+      <div class="foot">
+        <span id="day-count"></span>
+        <div class="acts">
+          <button class="ghost" id="clear-done">Clear completed</button>
+          <button class="ghost" id="carry">Move unfinished → next day</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="tools">
+    <button class="ghost" id="export">Export backup</button>
+    <button class="ghost" id="import">Import backup</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+  <p class="hint">
+    <kbd>←</kbd> <kbd>→</kbd> switch days · <kbd>N</kbd> new task · double-click a task to edit ·
+    tasks are saved in this browser.
+  </p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Planner range: tomorrow (Dec 2, 2026) through the end of the year ----
+  var START = new Date(2026, 11, 2);
+  var END = new Date(START.getFullYear(), 11, 31);
+  var KEY = "ratan-daily-planner-v1";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  function key(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  var days = [];
+  for (var d = new Date(START); d <= END; d = addDays(d, 1)) days.push(new Date(d));
+  var today = midnight(new Date());
+  var todayKey = key(today);
+
+  // ---- Storage ----
+  var data = {};
+  var canStore = true;
+  try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { canStore = false; data = {}; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { if (canStore) toast("Couldn't save — storage unavailable"); canStore = false; }
+  }
+  function list(k) { return data[k] || (data[k] = []); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---- State ----
+  var idx = days.findIndex(function (x) { return key(x) === todayKey; });
+  if (idx < 0) idx = today < START ? 0 : days.length - 1;
+
+  // ---- Rendering ----
+  $("range").textContent = fmtShort(START) + " – " + fmtShort(END) + ", " + END.getFullYear() + " · " + days.length + " days";
+
+  function fmtShort(d) { return MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate(); }
+
+  function renderCalendar() {
+    var box = $("days");
+    box.innerHTML = "";
+    var months = [];
+    days.forEach(function (d) { var m = MONTHS[d.getMonth()]; if (months.indexOf(m) < 0) months.push(m); });
+    $("cal-title").innerHTML = months.join(" / ") + " <span>" + END.getFullYear() + "</span>";
+
+    var lead = (days[0].getDay() + 6) % 7; // Monday-first offset
+    for (var i = 0; i < lead; i++) { var b = document.createElement("div"); b.className = "day blank"; box.appendChild(b); }
+
+    days.forEach(function (d, i) {
+      var k = key(d), t = data[k] || [];
+      var done = t.filter(function (x) { return x.done; }).length;
+      var btn = document.createElement("button");
+      btn.className = "day";
+      if (d < today) btn.classList.add("past");
+      if (k === todayKey) btn.classList.add("today");
+      if (i === idx) btn.classList.add("sel");
+      if (t.length && done === t.length) btn.classList.add("alldone");
+      btn.title = WD[d.getDay()] + ", " + fmtShort(d) + (t.length ? " — " + done + "/" + t.length + " done" : "");
+      btn.setAttribute("aria-label", btn.title);
+      btn.innerHTML = "<span>" + d.getDate() + "</span>" +
+        (t.length ? '<span class="pips"><i style="width:' + Math.round(done / t.length * 100) + '%"></i></span>' : "");
+      btn.onclick = function () { select(i); };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderDay() {
+    var d = days[idx], k = key(d), t = list(k);
+    var rel = "";
+    var diff = Math.round((d - today) / 864e5);
+    if (diff === 0) rel = "Today"; else if (diff === 1) rel = "Tomorrow"; else if (diff === -1) rel = "Yesterday";
+    else rel = diff > 0 ? "In " + diff + " days" : Math.abs(diff) + " days ago";
+    $("day-title").innerHTML = "";
+    $("day-title").append(WD[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate());
+    var small = document.createElement("small"); small.textContent = rel + " · day " + (idx + 1) + " of " + days.length;
+    $("day-title").appendChild(small);
+
+    $("prev").disabled = idx === 0;
+    $("next").disabled = idx === days.length - 1;
+
+    var ul = $("tasks");
+    ul.innerHTML = "";
+    t.forEach(function (task) {
+      var li = document.createElement("li");
+      if (task.done) li.classList.add("done");
+      var chk = document.createElement("button");
+      chk.className = "chk";
+      chk.setAttribute("aria-label", task.done ? "Mark as not done" : "Mark as done");
+      chk.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>';
+      chk.onclick = function () { task.done = !task.done; commit(); };
+
+      var txt = document.createElement("span");
+      txt.className = "txt";
+      txt.textContent = task.text;
+      txt.title = "Double-click to edit";
+      txt.ondblclick = function () { edit(txt, task); };
+
+      var del = document.createElement("button");
+      del.className = "del"; del.innerHTML = "×"; del.setAttribute("aria-label", "Delete task");
+      del.onclick = function () { remove(k, task); };
+
+      li.append(chk, txt, del);
+      ul.appendChild(li);
+    });
+
+    var done = t.filter(function (x) { return x.done; }).length;
+    $("empty").style.display = t.length ? "none" : "block";
+    $("day-count").textContent = t.length ? done + " of " + t.length + " done" : "No tasks";
+    $("clear-done").disabled = !done;
+    $("carry").disabled = idx === days.length - 1 || done === t.length;
+  }
+
+  function renderStats() {
+    var total = 0, done = 0;
+    days.forEach(function (d) {
+      (data[key(d)] || []).forEach(function (x) { total++; if (x.done) done++; });
+    });
+    $("s-done").textContent = done + "/" + total;
+    $("bar").style.width = total ? (done / total * 100) + "%" : "0";
+    var left = days.filter(function (d) { return d >= today; }).length;
+    $("s-left").textContent = left;
+  }
+
+  function render() { renderCalendar(); renderDay(); renderStats(); }
+  function commit() { cleanup(); save(); render(); }
+  function cleanup() { Object.keys(data).forEach(function (k) { if (!data[k].length) delete data[k]; }); }
+
+  // ---- Actions ----
+  function select(i) { idx = Math.max(0, Math.min(days.length - 1, i)); render(); }
+
+  function remove(k, task) {
+    var t = list(k), pos = t.indexOf(task);
+    t.splice(pos, 1);
+    commit();
+    toast("Task deleted", "Undo", function () { list(k).splice(pos, 0, task); commit(); });
+  }
+
+  function edit(el, task) {
+    el.contentEditable = "true";
+    el.focus();
+    document.getSelection().selectAllChildren(el);
+    function finish(keep) {
+      el.contentEditable = "false";
+      el.onblur = el.onkeydown = null;
+      var v = el.textContent.trim();
+      if (keep && v) task.text = v;
+      commit();
+    }
+    el.onkeydown = function (e) {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    };
+    el.onblur = function () { finish(true); };
+  }
+
+  $("add").onsubmit = function (e) {
+    e.preventDefault();
+    var v = $("new").value.trim();
+    if (!v) return;
+    list(key(days[idx])).push({ id: uid(), text: v, done: false });
+    $("new").value = "";
+    commit();
+  };
+  $("prev").onclick = function () { select(idx - 1); };
+  $("next").onclick = function () { select(idx + 1); };
+
+  $("clear-done").onclick = function () {
+    var k = key(days[idx]), before = list(k).slice();
+    data[k] = before.filter(function (x) { return !x.done; });
+    commit();
+    toast("Cleared completed", "Undo", function () { data[k] = before; commit(); });
+  };
+
+  $("carry").onclick = function () {
+    var k = key(days[idx]), nk = key(days[idx + 1]);
+    var open = list(k).filter(function (x) { return !x.done; });
+    data[k] = list(k).filter(function (x) { return x.done; });
+    list(nk).push.apply(list(nk), open);
+    commit();
+    toast("Moved " + open.length + " task" + (open.length === 1 ? "" : "s") + " to " + fmtShort(days[idx + 1]));
+  };
+
+  // ---- Backup ----
+  $("export").onclick = function () {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "planner-backup-" + todayKey + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  $("import").onclick = function () { $("file").click(); };
+  $("file").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    f.text().then(function (s) {
+      var obj = JSON.parse(s);
+      if (typeof obj !== "object" || Array.isArray(obj)) throw new Error();
+      data = obj; commit(); toast("Backup imported");
+    }).catch(function () { toast("That file isn't a planner backup"); });
+    this.value = "";
+  };
+
+  // ---- Keyboard ----
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || e.target.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowLeft") select(idx - 1);
+    else if (e.key === "ArrowRight") select(idx + 1);
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); $("new").focus(); }
+  });
+
+  // ---- Toast ----
+  var toastTimer;
+  function toast(msg, action, fn) {
+    var el = $("toast");
+    el.innerHTML = "";
+    el.append(msg);
+    if (action) {
+      var b = document.createElement("button");
+      b.textContent = action;
+      b.style.cssText = "margin-left:10px;border:0;background:none;color:var(--accent);font-weight:600;padding:0;";
+      b.onclick = function () { fn(); el.classList.remove("show"); };
+      el.appendChild(b);
+      el.style.pointerEvents = "auto";
+    } else el.style.pointerEvents = "none";
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 4000);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

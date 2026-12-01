@@ -257,6 +257,8 @@ def base_header(home_href: str, image_src: str) -> str:
           <a href="mailto:{EMAIL}">Email</a>
           <span aria-hidden="true">·</span>
           <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
+          <span aria-hidden="true">·</span>
+          <a href="/planner/">Planner</a>
         </p>
       </div>
     </header>'''
