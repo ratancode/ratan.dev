@@ -6,6 +6,11 @@
   <title>Publish Post - Ratan Panjwani</title>
   <link rel="stylesheet" type="text/css" href="../style.css" />
   <style>
+    /* No profile picture here, so the title gets the full width. */
+    .header-bio {
+      display: block;
+    }
+
     form {
       display: grid;
       gap: 1rem;
@@ -105,7 +110,7 @@
 
         <label>
           Body
-          <textarea id="body" name="body" required placeholder="# Heading\n\nWrite your post here.\n\n- Bullet one\n- Bullet two\n\n```\ncode sample\n```"></textarea>
+          <textarea id="body" name="body" required placeholder="# Heading&#10;&#10;Write your post here.&#10;&#10;- Bullet one&#10;- Bullet two&#10;&#10;```&#10;code sample&#10;```"></textarea>
         </label>
 
         <div class="admin-actions">

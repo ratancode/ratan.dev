@@ -34,13 +34,13 @@
 
     links.forEach((other) => (entryOf(other).hidden = other !== link));
     entryOf(link).append(loaded.get(link).body);
-    scrollTo({ top: 0, behavior: "instant" });
+    scrollTo(0, 0);
   }
 
   function showList() {
     loaded.get(open).body.remove();
     links.forEach((link) => (entryOf(link).hidden = false));
-    scrollTo({ top: listScroll, behavior: "instant" });
+    scrollTo(0, listScroll);
     open.focus({ preventScroll: true });
   }
 

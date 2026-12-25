@@ -4,7 +4,8 @@ import hashlib
 import html
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -43,21 +44,22 @@ class Post:
         return POST_DIR / f"{self.slug}.html"
 
     @property
-    def datetime_value(self) -> str:
-        return self.date
-
-    @property
     def display_date(self) -> str:
         year, month, day = self.date.split("-")
         return f"{year} {MONTHS[int(month) - 1]} {day}"
 
     @property
-    def iso_datetime(self) -> str:
-        return f"{self.date}T00:00:00+00:00"
+    def rss_date(self) -> str:
+        midnight = datetime.fromisoformat(self.date).replace(tzinfo=timezone.utc)
+        return format_datetime(midnight, usegmt=True)
+
+    @property
+    def path(self) -> str:
+        return f"/post/{self.slug}.html"
 
     @property
     def absolute_url(self) -> str:
-        return f"{SITE_URL}/post/{self.slug}.html"
+        return f"{SITE_URL}{self.path}"
 
 
 def parse_front_matter(content: str) -> tuple[dict[str, str], str]:
@@ -90,13 +92,13 @@ def slugify(value: str) -> str:
     return slug or "post"
 
 
-def validate_date(date: str, path: Path) -> None:
-    parts = date.split("-")
-    if len(parts) != 3 or not all(part.isdigit() for part in parts):
-        raise ValueError(f"{path} has invalid date format: {date}")
-    _year, month, day = (int(part) for part in parts)
-    if not 1 <= month <= 12 or not 1 <= day <= 31:
-        raise ValueError(f"{path} has invalid date value: {date}")
+def validate_date(value: str, path: Path) -> None:
+    try:
+        valid = date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError(f"{path} needs a real date written as YYYY-MM-DD, not: {value}")
 
 
 def load_posts() -> list[Post]:
@@ -104,16 +106,16 @@ def load_posts() -> list[Post]:
     for path in sorted(CONTENT_DIR.glob("*.md")):
         meta, body = parse_front_matter(path.read_text())
         title = meta.get("title")
-        date = meta.get("date")
+        post_date = meta.get("date")
         description = meta.get("description")
-        if not title or not date or not description:
+        if not title or not post_date or not description:
             raise ValueError(f"{path} must define title, date, and description")
-        validate_date(date, path)
+        validate_date(post_date, path)
         posts.append(
             Post(
                 slug=filename_to_slug(path.name),
                 title=title,
-                date=date,
+                date=post_date,
                 description=description,
                 body=body,
             )
@@ -231,36 +233,14 @@ def asset_url(name: str) -> str:
     return f"/{name}?v={version}"
 
 
-def render_page(title: str, description: str, body: str) -> str:
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="{html.escape(description, quote=True)}" />
-  <title>{html.escape(title)}</title>
-  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="/rss.xml" />
-  <link rel="stylesheet" type="text/css" href="{asset_url("style.css")}" />
-  <link rel="stylesheet" type="text/css" href="{asset_url("prism.css")}" />
-</head>
-<body>
-  <div class="container">
-{body}
-  </div>
-  <script src="{asset_url("posts.js")}"></script>
-</body>
-</html>
-'''
-
-
-def base_header(home_href: str, image_src: str) -> str:
+def render_header() -> str:
     return f'''    <header class="header-bio">
       <a class="profile-link" href="{PROFILE_LINK}" target="_blank" rel="noopener" aria-label="Open profile link in a new tab">
-        <img class="profile" alt="Profile picture of Ratan Panjwani" src="{image_src}" width="128" height="128" />
+        <img class="profile" alt="Profile picture of {SITE_TITLE}" src="/{PROFILE_IMAGE}" width="128" height="128" />
       </a>
 
       <div class="header-info">
-        <h1><a class="site-title" href="{home_href}">{SITE_TITLE}</a></h1>
+        <h1><a class="site-title" href="/">{SITE_TITLE}</a></h1>
         <p class="tagline">{AUTHOR_ROLE}</p>
         <p class="social-links">
           <a href="mailto:{EMAIL}">Email</a>
@@ -271,12 +251,43 @@ def base_header(home_href: str, image_src: str) -> str:
     </header>'''
 
 
-def base_footer() -> str:
+def render_footer() -> str:
     # The script keeps the year current; the generated year is the no-JavaScript fallback.
     return f'''    <footer class="site-footer">
       <p>{SITE_TITLE} © <span id="year">{date.today().year}</span></p>
       <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
     </footer>'''
+
+
+def render_page(title: str, description: str, main: str) -> str:
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{html.escape(description, quote=True)}" />
+  <title>{html.escape(title)}</title>
+  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="/rss.xml" />
+  <link rel="stylesheet" type="text/css" href="{asset_url("style.css")}" />
+</head>
+<body>
+  <div class="container">
+{render_header()}
+
+    <hr />
+
+    <main>
+{main}
+    </main>
+
+    <hr />
+
+{render_footer()}
+  </div>
+  <script src="{asset_url("posts.js")}"></script>
+</body>
+</html>
+'''
 
 
 def render_post_row(post: Post, href: str, *, heading: bool = False) -> str:
@@ -285,58 +296,34 @@ def render_post_row(post: Post, href: str, *, heading: bool = False) -> str:
     if heading:
         link = f"<h1>{link}</h1>"
     return f'''        <div class="post-row">
-          <time datetime="{post.datetime_value}">{post.display_date}</time>
-          <span aria-hidden="true">—</span>
+          <time datetime="{post.date}">{post.display_date}</time>
           {link}
         </div>'''
 
 
 def render_post(post: Post) -> str:
-    body_html = markdown_to_html(post.body)
-    body = f'''{base_header("/", f"/{PROFILE_IMAGE}")}
-
-    <hr />
-
-    <main>
-      <article class="post-entry">
+    main = f'''      <article class="post-entry">
 {render_post_row(post, "/", heading=True)}
         <div class="post-body">
-{body_html}
+{markdown_to_html(post.body)}
 
           <a href="/" class="back-link">← Back to posts</a>
         </div>
-      </article>
-    </main>
-
-    <hr />
-
-{base_footer()}
-'''
-    return render_page(f"{post.title} - {SITE_TITLE}", post.description, body)
+      </article>'''
+    return render_page(f"{post.title} - {SITE_TITLE}", post.description, main)
 
 
 def render_index(posts: list[Post]) -> str:
-    post_items = "\n".join(
-        f'''          <li class="post-entry">\n{render_post_row(post, f"/post/{post.slug}.html")}\n          </li>'''
+    items = "\n".join(
+        f'''        <li class="post-entry">
+{render_post_row(post, post.path)}
+        </li>'''
         for post in posts
     )
-    body = f'''{base_header("/", f"/{PROFILE_IMAGE}")}
-
-    <hr />
-
-    <main>
-      <section class="post-list-section">
-        <ul class="post-list">
-{post_items}
-        </ul>
-      </section>
-    </main>
-
-    <hr />
-
-{base_footer()}
-'''
-    return render_page(SITE_TITLE, SITE_DESCRIPTION, body)
+    main = f'''      <ul class="post-list">
+{items}
+      </ul>'''
+    return render_page(SITE_TITLE, SITE_DESCRIPTION, main)
 
 
 def render_rss(posts: list[Post]) -> str:
@@ -347,7 +334,14 @@ def render_rss(posts: list[Post]) -> str:
         link = xml_escape(post.absolute_url)
         body_html = markdown_to_html(post.body)
         items.append(
-            f'''    <item>\n      <title>{title}</title>\n      <link>{link}</link>\n      <guid>{link}</guid>\n      <pubDate>{post.iso_datetime}</pubDate>\n      <description>{description}</description>\n      <content:encoded><![CDATA[{body_html}]]></content:encoded>\n    </item>'''
+            f'''    <item>
+      <title>{title}</title>
+      <link>{link}</link>
+      <guid>{link}</guid>
+      <pubDate>{post.rss_date}</pubDate>
+      <description>{description}</description>
+      <content:encoded><![CDATA[{body_html}]]></content:encoded>
+    </item>'''
         )
     item_xml = "\n".join(items)
     return f'''<?xml version="1.0" encoding="UTF-8" ?>
@@ -367,9 +361,9 @@ def generate_site() -> list[Post]:
     POST_DIR.mkdir(parents=True, exist_ok=True)
     posts = load_posts()
     for post in posts:
-        _ = post.output_path.write_text(render_post(post))
-    _ = INDEX_PATH.write_text(render_index(posts))
-    _ = RSS_PATH.write_text(render_rss(posts))
+        post.output_path.write_text(render_post(post))
+    INDEX_PATH.write_text(render_index(posts))
+    RSS_PATH.write_text(render_rss(posts))
     return posts
 
 

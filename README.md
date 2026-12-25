@@ -33,7 +33,7 @@ Write posts using this lightweight markdown-style syntax:
 
 Example:
 
-```md
+````md
 # My New Post
 
 This is an intro paragraph with a [link](https://example.com).
@@ -46,7 +46,7 @@ This is an intro paragraph with a [link](https://example.com).
 ```text
 print("hello world")
 ```
-```
+````
 
 ## Writing source files manually
 

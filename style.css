@@ -6,39 +6,25 @@
   --text: #ddd;
   --muted: #aaa;
   --border: #333;
-  --border-soft: #222;
-  /* One grid square. Every line of text and every gap is a multiple of it. */
-  --cell: 28px;
-  --content-rail: 0.85rem;
-  --content-rail-mobile: 0.65rem;
-  --grid-line: rgba(255, 255, 255, 0.072);
-  --grid-line-strong: rgba(255, 255, 255, 0.14);
   --link: #63a4ff;
+  --link-hover: #7db5ff;
   --link-visited: #f690ff;
   --focus: #f4c542;
+  /* One grid square. Every line of text and every gap is a multiple of it. */
+  --cell: 28px;
+  --grid-line: rgba(255, 255, 255, 0.072);
+  --grid-line-strong: rgba(255, 255, 255, 0.14);
 }
+
+/* Base */
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;
   /* Keeps the layout from shifting when an opened post adds a scrollbar. */
   scrollbar-gutter: stable;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 body {
@@ -56,17 +42,6 @@ body {
   padding: var(--cell) 12px;
 }
 
-.container {
-  /* An odd number of squares, so the centered grid meets the content edges. */
-  width: min(var(--cell) * 23, 100%);
-  width: min(var(--cell) * 23, round(down, 100% - var(--cell), var(--cell) * 2) + var(--cell));
-  min-height: calc(100vh - var(--cell) * 2);
-  min-height: round(down, 100vh - var(--cell) * 2, var(--cell));
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
 a {
   color: var(--link);
   transition: color 140ms ease;
@@ -77,18 +52,11 @@ a:visited {
 }
 
 a:hover {
-  color: #7db5ff;
+  color: var(--link-hover);
 }
 
 a:focus-visible {
   border-radius: 2px;
-}
-
-.profile-link {
-  border-radius: 4px;
-}
-
-a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
@@ -102,56 +70,87 @@ hr {
   box-shadow: 0 1px 0 var(--border);
 }
 
-main,
-article,
-footer {
-  display: block;
+pre {
+  overflow-x: auto;
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  padding: calc(var(--cell) / 2) var(--cell);
+}
+
+code {
+  background-color: var(--surface-soft);
+}
+
+/* Layout. The first width and min-height are fallbacks for browsers without round(). */
+
+.container {
+  /* An odd number of squares, so the centered grid meets the content edges. */
+  width: min(var(--cell) * 23, 100%);
+  width: min(var(--cell) * 23, round(down, 100% - var(--cell), var(--cell) * 2) + var(--cell));
+  min-height: calc(100vh - var(--cell) * 2);
+  min-height: round(down, 100vh - var(--cell) * 2, var(--cell));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 main {
   flex: 1;
 }
 
-.site-footer {
-  padding-left: var(--content-rail);
-  border-left: 1px solid var(--grid-line-strong);
+/* Header */
+
+.header-bio {
+  display: grid;
+  grid-template-columns: calc(var(--cell) * 3) 1fr;
+  column-gap: var(--cell);
 }
 
-.post-body {
-  padding: var(--cell) 0 0;
+.profile-link {
+  display: inline-flex;
 }
 
-.back-link {
-  display: inline-block;
+.profile {
+  width: calc(var(--cell) * 3);
+  height: calc(var(--cell) * 3);
+  border-radius: 4px;
+  object-fit: cover;
 }
 
-.site-footer p {
+.header-info {
+  min-width: 0;
+}
+
+.header-info :is(h1, p) {
   margin: 0;
 }
 
-.post-body > :is(p, ul, pre) {
-  margin: 0 0 var(--cell);
+.header-info h1 {
+  font-size: 1.48rem;
 }
 
-.post-body > ul {
-  padding-left: var(--cell);
-}
-
-.post-body > :is(h1, h2, h3, h4, h5, h6) {
-  margin: 0;
-}
-
-.post-body > h1 {
-  font-size: 1.65rem;
-}
-
-.post-body > h2 {
-  letter-spacing: -0.02em;
+.site-title,
+.site-title:visited {
+  color: inherit;
+  text-decoration: none;
 }
 
 .tagline {
   color: var(--muted);
 }
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.social-links span {
+  color: var(--muted);
+}
+
+/* Posts */
 
 .post-list {
   list-style: none;
@@ -168,10 +167,6 @@ main {
 .post-row time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-
-.post-row span {
-  display: none;
 }
 
 .post-row h1 {
@@ -195,91 +190,50 @@ main {
   background: var(--grid-line-strong);
 }
 
-.header-bio {
-  display: grid;
-  grid-template-columns: calc(var(--cell) * 3) 1fr;
-  column-gap: var(--cell);
+.post-body {
+  padding-top: var(--cell);
 }
 
-.profile-link {
-  display: inline-flex;
+.post-body > :is(p, ul, pre) {
+  margin: 0 0 var(--cell);
 }
 
-img.profile {
-  width: calc(var(--cell) * 3);
-  height: calc(var(--cell) * 3);
-  border-radius: 4px;
-  object-fit: cover;
-  flex-shrink: 0;
+.post-body > ul {
+  padding-left: var(--cell);
 }
 
-.header-info {
-  min-width: 0;
-}
-
-.header-info h1 {
-  margin: 0;
-  font-size: 1.48rem;
-  line-height: var(--cell);
-}
-
-.header-info p {
+.post-body > :is(h1, h2, h3, h4, h5, h6) {
   margin: 0;
 }
 
-.site-title {
-  color: inherit;
-  text-decoration: none;
+.post-body > h1 {
+  font-size: 1.65rem;
 }
 
-.site-title:visited {
-  color: inherit;
+.post-body > h2 {
+  letter-spacing: -0.02em;
 }
 
-.social-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  align-items: center;
+.back-link {
+  display: inline-block;
 }
 
-.social-links span {
-  color: var(--muted);
-}
+/* Footer */
 
 .site-footer {
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--grid-line-strong);
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.site-footer a {
-  color: var(--link);
-}
-
-pre {
-  overflow-x: auto;
-  background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-  padding: calc(var(--cell) / 2) var(--cell);
-}
-
-code {
-  background-color: var(--surface-soft);
-}
-
-.diff0 {
-  color: #ff613c;
-}
-
-.diff1 {
-  color: #41ce41;
+.site-footer p {
+  margin: 0;
 }
 
 @media (max-width: 600px) {
-  body {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  :root {
+    --grid-line: rgba(255, 255, 255, 0.05);
   }
 
   .header-info h1 {
@@ -291,6 +245,12 @@ code {
   }
 
   .site-footer {
-    padding-left: var(--content-rail-mobile);
+    padding-left: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
   }
 }

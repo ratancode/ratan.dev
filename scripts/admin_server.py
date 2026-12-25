@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import date
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -39,18 +39,16 @@ class AdminHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self) -> None:
-        parsed = urlparse(self.path)
-        if parsed.path == "/admin":
+        path = urlparse(self.path).path
+        if path == "/admin":
             self.path = "/admin/"
-        if parsed.path == "/api/defaults":
-            today = datetime.now(timezone.utc).date().isoformat()
-            self.respond_json({"date": today})
+        if path == "/api/defaults":
+            self.respond_json({"date": date.today().isoformat()})
             return
         super().do_GET()
 
     def do_POST(self) -> None:
-        parsed = urlparse(self.path)
-        if parsed.path != "/api/posts":
+        if urlparse(self.path).path != "/api/posts":
             self.send_error(404, "Not found")
             return
 
@@ -61,15 +59,14 @@ class AdminHandler(SimpleHTTPRequestHandler):
 
         try:
             length = int(content_length)
-            raw_payload = json.loads(self.rfile.read(length))
-            if not isinstance(raw_payload, dict):
+            payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict):
                 raise ValueError("Payload must be an object")
-            payload = raw_payload
             title = str(payload.get("title", "")).strip()
             post_date = str(payload.get("date", "")).strip()
             description = str(payload.get("description", "")).strip()
             body = str(payload.get("body", "")).rstrip()
-        except (ValueError, json.JSONDecodeError):
+        except ValueError:
             self.respond_json({"error": "Invalid JSON payload"}, status=400)
             return
 
@@ -95,7 +92,7 @@ class AdminHandler(SimpleHTTPRequestHandler):
             f"---\n\n"
             f"{body}\n"
         )
-        _ = source_path.write_text(front_matter)
+        source_path.write_text(front_matter)
         posts = generate_site()
 
         self.respond_json(
@@ -114,7 +111,7 @@ class AdminHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        _ = self.wfile.write(body)
+        self.wfile.write(body)
 
 
 def main() -> None:
@@ -122,7 +119,7 @@ def main() -> None:
         raise FileNotFoundError(f"Admin page not found: {ADMIN_PAGE}")
     server = ThreadingHTTPServer((HOST, PORT), AdminHandler)
     print(f"Admin server running at http://{HOST}:{PORT}/admin/")
-    _ = server.serve_forever()
+    server.serve_forever()
 
 
 if __name__ == "__main__":
