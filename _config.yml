@@ -1,0 +1,6 @@
+# GitHub Pages publishes every file in the repo except these.
+exclude:
+  - admin
+  - scripts
+  - content
+  - README.md
