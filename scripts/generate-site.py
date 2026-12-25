@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 from dataclasses import dataclass
@@ -224,8 +225,13 @@ def markdown_to_html(body: str) -> str:
     return "\n\n".join(output)
 
 
-def render_page(title: str, description: str, stylesheet_href: str, body: str, *, rss_href: str, prism_href: str | None = None) -> str:
-    prism_link = f'\n  <link rel="stylesheet" type="text/css" href="{prism_href}" />' if prism_href else ""
+def asset_url(name: str) -> str:
+    # The version changes with the file, so browsers never reuse an outdated copy.
+    version = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]
+    return f"/{name}?v={version}"
+
+
+def render_page(title: str, description: str, body: str) -> str:
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -233,13 +239,15 @@ def render_page(title: str, description: str, stylesheet_href: str, body: str, *
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="{html.escape(description, quote=True)}" />
   <title>{html.escape(title)}</title>
-  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="{rss_href}" />
-  <link rel="stylesheet" type="text/css" href="{stylesheet_href}" />{prism_link}
+  <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="/rss.xml" />
+  <link rel="stylesheet" type="text/css" href="{asset_url("style.css")}" />
+  <link rel="stylesheet" type="text/css" href="{asset_url("prism.css")}" />
 </head>
 <body>
   <div class="container">
 {body}
   </div>
+  <script src="{asset_url("posts.js")}"></script>
 </body>
 </html>
 '''
@@ -271,21 +279,32 @@ def base_footer() -> str:
     </footer>'''
 
 
+def render_post_row(post: Post, href: str, *, heading: bool = False) -> str:
+    # Shared by the home page and post pages so the headline looks the same on both.
+    link = f'<a href="{href}">{html.escape(post.title)}</a>'
+    if heading:
+        link = f"<h1>{link}</h1>"
+    return f'''        <div class="post-row">
+          <time datetime="{post.datetime_value}">{post.display_date}</time>
+          <span aria-hidden="true">—</span>
+          {link}
+        </div>'''
+
+
 def render_post(post: Post) -> str:
     body_html = markdown_to_html(post.body)
-    body = f'''{base_header("/", "../ratan_pic.png")}
+    body = f'''{base_header("/", f"/{PROFILE_IMAGE}")}
 
     <hr />
 
-    <main class="post">
-      <a href="/" class="back-link">← Home Page</a>
-      <article>
-        <header class="post-header">
-          <h1>{html.escape(post.title)}</h1>
-          <p class="post-meta"><time datetime="{post.datetime_value}">{post.display_date}</time></p>
-        </header>
-
+    <main>
+      <article class="post-entry">
+{render_post_row(post, "/", heading=True)}
+        <div class="post-body">
 {body_html}
+
+          <a href="/" class="back-link">← Back to posts</a>
+        </div>
       </article>
     </main>
 
@@ -293,15 +312,15 @@ def render_post(post: Post) -> str:
 
 {base_footer()}
 '''
-    return render_page(f"{post.title} - {SITE_TITLE}", post.description, "../style.css", body, rss_href="../rss.xml", prism_href="../prism.css")
+    return render_page(f"{post.title} - {SITE_TITLE}", post.description, body)
 
 
 def render_index(posts: list[Post]) -> str:
     post_items = "\n".join(
-        f'''          <li class="post-list-item">\n            <time datetime="{post.datetime_value}">{post.display_date}</time>\n            <span aria-hidden="true">—</span>\n            <a href="post/{post.slug}.html">{html.escape(post.title)}</a>\n          </li>'''
+        f'''          <li class="post-entry">\n{render_post_row(post, f"/post/{post.slug}.html")}\n          </li>'''
         for post in posts
     )
-    body = f'''{base_header("/", PROFILE_IMAGE)}
+    body = f'''{base_header("/", f"/{PROFILE_IMAGE}")}
 
     <hr />
 
@@ -317,7 +336,7 @@ def render_index(posts: list[Post]) -> str:
 
 {base_footer()}
 '''
-    return render_page(SITE_TITLE, SITE_DESCRIPTION, "style.css", body, rss_href="/rss.xml")
+    return render_page(SITE_TITLE, SITE_DESCRIPTION, body)
 
 
 def render_rss(posts: list[Post]) -> str:

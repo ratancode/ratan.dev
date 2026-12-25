@@ -7,6 +7,8 @@
   --muted: #aaa;
   --border: #333;
   --border-soft: #222;
+  /* One grid square. Every line of text and every gap is a multiple of it. */
+  --cell: 28px;
   --content-rail: 0.85rem;
   --content-rail-mobile: 0.65rem;
   --grid-line: rgba(255, 255, 255, 0.072);
@@ -22,6 +24,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps the layout from shifting when an opened post adds a scrollbar. */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,20 +46,23 @@ body {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 34px 34px;
+  background-size: var(--cell) var(--cell);
+  background-position: center top;
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.6;
+  line-height: var(--cell);
   margin: 0;
   min-height: 100vh;
-  padding: 2rem 1rem;
+  padding: var(--cell) 12px;
 }
 
 .container {
-  max-width: 42rem;
-  min-height: calc(100vh - 4rem);
+  /* An odd number of squares, so the centered grid meets the content edges. */
+  width: min(var(--cell) * 23, 100%);
+  width: min(var(--cell) * 23, round(down, 100% - var(--cell), var(--cell) * 2) + var(--cell));
+  min-height: calc(100vh - var(--cell) * 2);
+  min-height: round(down, 100vh - var(--cell) * 2, var(--cell));
   margin: 0 auto;
-  padding: 0.35rem 0.85rem 0.5rem;
   display: flex;
   flex-direction: column;
 }
@@ -87,9 +94,12 @@ a:focus-visible {
 }
 
 hr {
+  width: 100%;
+  height: var(--cell);
+  margin: 0;
   border: 0;
-  border-top: 1px solid var(--border);
-  margin: 0.9rem 0;
+  /* Drawn just below the box, exactly over a grid line. */
+  box-shadow: 0 1px 0 var(--border);
 }
 
 main,
@@ -102,70 +112,45 @@ main {
   flex: 1;
 }
 
-.post {
-  max-width: 42rem;
-}
-
-.post article,
-.site-footer,
-.post-list-section {
+.site-footer {
   padding-left: var(--content-rail);
   border-left: 1px solid var(--grid-line-strong);
 }
 
-.post-list-section {
-  border-left: 0;
-  padding-left: 0;
+.post-body {
+  padding: var(--cell) 0 0;
 }
 
 .back-link {
   display: inline-block;
-  margin-bottom: 0.2rem;
-  line-height: 1.2;
 }
 
-.post-header {
-  margin-bottom: 0.55rem;
-  padding-bottom: 0.28rem;
-  border-bottom: 1px solid var(--grid-line);
-}
-
-main h2,
-.post-header h1 {
-  letter-spacing: -0.02em;
-}
-
-.post-header h1,
 .site-footer p {
   margin: 0;
 }
 
-
-
-.post article h2,
-.post article h3,
-.post article h4,
-.post article h5,
-.post article h6 {
-  margin-top: 1.1rem;
-  margin-bottom: 0.35rem;
+.post-body > :is(p, ul, pre) {
+  margin: 0 0 var(--cell);
 }
 
-.post article :is(p, ul, pre) {
-  margin: 0.45rem 0;
+.post-body > ul {
+  padding-left: var(--cell);
 }
 
-.post-meta,
+.post-body > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+.post-body > h1 {
+  font-size: 1.65rem;
+}
+
+.post-body > h2 {
+  letter-spacing: -0.02em;
+}
+
 .tagline {
   color: var(--muted);
-}
-
-.post-meta {
-  margin: 0.04rem 0 0;
-  font-size: 0.74rem;
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  opacity: 0.78;
 }
 
 .post-list {
@@ -174,47 +159,46 @@ main h2,
   margin: 0;
 }
 
-.post-list-item {
+.post-row {
   display: grid;
-  grid-template-columns: 7.25rem 1fr;
-  column-gap: 0.6rem;
+  grid-template-columns: calc(var(--cell) * 4) 1fr;
   align-items: baseline;
-  padding: 0.25rem 0;
-  line-height: 1.45;
-  border-bottom: 1px solid var(--grid-line);
 }
 
-.post-list-item time {
+.post-row time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.post-list-item span {
+.post-row span {
   display: none;
 }
 
-.post-list-item a {
+.post-row h1 {
+  margin: 0;
+  font: inherit;
+}
+
+.post-row a {
+  display: block;
   position: relative;
   padding-left: 0.55rem;
 }
 
-.post-list-item a::before {
+.post-row a::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.15em;
-  bottom: 0.15em;
+  top: 0;
+  bottom: 0;
   width: 1px;
   background: var(--grid-line-strong);
 }
 
 .header-bio {
   display: grid;
-  grid-template-columns: 4.6rem 1fr;
-  column-gap: 1rem;
-  align-items: flex-start;
-  padding-bottom: 0.18rem;
-  border-bottom: 1px solid var(--grid-line);
+  grid-template-columns: calc(var(--cell) * 3) 1fr;
+  column-gap: var(--cell);
 }
 
 .profile-link {
@@ -222,8 +206,8 @@ main h2,
 }
 
 img.profile {
-  width: 4.6rem;
-  height: 4.6rem;
+  width: calc(var(--cell) * 3);
+  height: calc(var(--cell) * 3);
   border-radius: 4px;
   object-fit: cover;
   flex-shrink: 0;
@@ -231,19 +215,16 @@ img.profile {
 
 .header-info {
   min-width: 0;
-  align-self: flex-start;
-  padding-left: 0.6rem;
 }
 
 .header-info h1 {
-  margin: 0 0 0.03rem;
+  margin: 0;
   font-size: 1.48rem;
-  line-height: 1.04;
+  line-height: var(--cell);
 }
 
 .header-info p {
-  margin: 0.06rem 0;
-  line-height: 1.28;
+  margin: 0;
 }
 
 .site-title {
@@ -271,11 +252,6 @@ img.profile {
   font-size: 0.8rem;
 }
 
-.site-footer p {
-  margin-top: 0.04rem;
-  line-height: 1.2;
-}
-
 .site-footer a {
   color: var(--link);
 }
@@ -283,9 +259,8 @@ img.profile {
 pre {
   overflow-x: auto;
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  padding: 1rem;
-  line-height: 1.4em;
+  box-shadow: inset 0 0 0 1px var(--border);
+  padding: calc(var(--cell) / 2) var(--cell);
 }
 
 code {
@@ -302,60 +277,20 @@ code {
 
 @media (max-width: 600px) {
   body {
-    padding: 1.5rem 1rem;
     background-image:
       linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-
-  .container {
-    min-height: calc(100vh - 3rem);
-    padding: 0.25rem 0.55rem 0.4rem;
-  }
-
-  .header-bio {
-    grid-template-columns: 3.2rem 1fr;
-    column-gap: 0.55rem;
-    align-items: flex-start;
-  }
-
-  img.profile {
-    width: 3.2rem;
-    height: 3.2rem;
-  }
-
-  .header-info {
-    min-width: 0;
-    padding-left: 0.28rem;
   }
 
   .header-info h1 {
     font-size: 1.22rem;
-    line-height: 1.03;
-  }
-
-  .header-info p {
-    margin: 0.08rem 0;
-    line-height: 1.16;
   }
 
   .social-links {
-    gap: 0.2rem;
     font-size: 0.84rem;
   }
 
-  :is(.post article, .site-footer, .post-list-section) {
+  .site-footer {
     padding-left: var(--content-rail-mobile);
-  }
-
-  .post-list-section {
-    padding-left: 0;
-  }
-}
-
-@media (max-width: 460px) {
-  .post-list-item {
-    gap: 0.3rem;
   }
 }
