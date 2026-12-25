@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Ratan Panjwani</title>
+    <link>https://ratan.dev</link>
+    <description>Personal site and blog of Ratan Panjwani, a data engineer sharing writing and projects.</description>
+    <language>en-us</language>
+
+  </channel>
+</rss>
