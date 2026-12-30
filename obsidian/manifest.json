@@ -1,0 +1,9 @@
+{
+  "id": "ratan-dev",
+  "name": "ratan.dev",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Write, preview and publish posts on ratan.dev.",
+  "author": "Ratan Panjwani",
+  "isDesktopOnly": true
+}

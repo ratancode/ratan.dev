@@ -17,36 +17,47 @@ http://127.0.0.1:8000/admin/
 ```
 
 From there you can:
-- write a post in the browser
-- click **Publish Post**
-- automatically create the source file in `content/posts/`
-- regenerate `post/*.html`, `index.html`, and `rss.xml`
+- write a post and **Save Draft**, which keeps it on this computer
+- click an existing post to edit it
+- **Publish to ratan.dev**, which puts that one post on the live site
+- **Unpublish** a post, which takes it off the live site but keeps it as a draft
+
+Saving creates the source file in `content/posts/` and rebuilds the local
+preview of the site at http://127.0.0.1:8000. Publishing commits and pushes only
+the chosen post, using your SSH key for GitHub, so other drafts stay private.
+Everything published remains in the public GitHub history, even after unpublishing.
+
+## Writing in Obsidian
+
+`content/posts` is also an Obsidian vault, and `obsidian/` is a plugin for it.
+To set it up on a new computer:
+
+1. Link the plugin into the vault, from the repo folder:
+
+   ```sh
+   mkdir -p content/posts/.obsidian/plugins
+   ln -s ../../../../obsidian content/posts/.obsidian/plugins/ratan-dev
+   ```
+
+2. In Obsidian, choose **Open folder as vault** and pick `content/posts`.
+3. Turn on community plugins and enable **ratan.dev**.
+4. In Settings, under Files and links, save attachments in a folder named `images`.
+   Under Editor, turn on **Strict line breaks**, so notes look like the site.
+
+The paper plane icon and the status bar at the bottom right open a menu to
+create, preview, publish and unpublish posts. The commands are in the command
+palette too. The plugin runs `scripts/blog.py`, just like the admin page.
 
 ## Supported post formatting
 
-Write posts using this lightweight markdown-style syntax:
-- paragraphs
-- headings with `#` through `######`
-- bullet lists with `- item` or `* item`
-- fenced code blocks with triple backticks
-- links like `[text](https://example.com)`
+- paragraphs, headings, **bold**, *italics*, ~~strikethrough~~, ==highlights==
+- bullet, numbered, nested and task lists
+- quotes, callouts, tables, horizontal lines, inline code and code blocks
+- links, bare web addresses, and links to other posts like `[[2026-12-27-code-is-friction]]`
+- images in the vault, like `![[photo.png]]` or `![[photo.png|300]]` for a set width
 
-Example:
-
-````md
-# My New Post
-
-This is an intro paragraph with a [link](https://example.com).
-
-## Section
-
-- first point
-- second point
-
-```text
-print("hello world")
-```
-````
+Footnotes, math and embedded notes are not supported. `%%comments%%` are left off
+the page, but the note itself is public on GitHub once published.
 
 ## Writing source files manually
 
@@ -84,4 +95,4 @@ This will:
 - The browser admin page is a local authoring tool, not a public login system.
 - Posts created in the admin UI are saved into `content/posts/`.
 - The generated HTML files in `post/` are overwritten if their slug matches.
-- The publish UI currently derives the slug from the title.
+- A new post's web address comes from its title. Editing a post keeps its address, even if the title changes.

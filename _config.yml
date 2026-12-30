@@ -3,4 +3,5 @@ exclude:
   - admin
   - scripts
   - content
+  - obsidian
   - README.md

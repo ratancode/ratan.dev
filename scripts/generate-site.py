@@ -2,18 +2,25 @@ from __future__ import annotations
 
 import hashlib
 import html
+import json
 import re
-from dataclasses import dataclass
+import sys
+import unicodedata
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape as xml_escape
+
+from render_markdown import Renderer
 
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "posts"
 POST_DIR = ROOT / "post"
+IMAGE_DIR = ROOT / "images"
 INDEX_PATH = ROOT / "index.html"
 RSS_PATH = ROOT / "rss.xml"
 
@@ -26,18 +33,25 @@ PROFILE_LINK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 EMAIL = "ratanpanjwani22@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/ratan-panjwani"
 
-FRONT_MATTER_RE = re.compile(r"^---\n(.*?)\n---\n(.*)$", re.DOTALL)
-INLINE_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+FRONT_MATTER_RE = re.compile(r"^---\n(.*?)\n---[ \t]*(?:\n(.*))?$", re.DOTALL)
+PROPERTY_RE = re.compile(r"^([^\s:#\-][^:]*):")
+PLAIN_VALUE_RE = re.compile(r"(?:[^\W_](?:[^:#\n\"]|:(?=\S)|(?<=\S)#)*(?<!:))?")
 SLUG_RE = re.compile(r"[^a-z0-9]+")
+IMAGE_TYPES = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 
 
 @dataclass
 class Post:
+    source: Path
     slug: str
     title: str
     date: str
     description: str
     body: str
+    html: str = ""
+    images: list[Path] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    linked: set[str] = field(default_factory=set)
 
     @property
     def output_path(self) -> Path:
@@ -65,18 +79,53 @@ class Post:
 def parse_front_matter(content: str) -> tuple[dict[str, str], str]:
     match = FRONT_MATTER_RE.match(content.strip())
     if not match:
-        raise ValueError("Post is missing front matter delimited by ---")
+        raise ValueError("needs a title and date at the top, between two --- lines")
+    raw_meta, body = match.groups(default="")
+    return {key: read_value(lines) for key, lines in split_properties(raw_meta)}, body.strip()
 
-    raw_meta, body = match.groups()
-    meta: dict[str, str] = {}
+
+def split_properties(raw_meta: str) -> list[tuple[str, list[str]]]:
+    """Groups each property with the lines under it, such as a list of tags."""
+    entries: list[tuple[str, list[str]]] = []
     for line in raw_meta.splitlines():
-        if not line.strip():
-            continue
-        key, sep, value = line.partition(":")
-        if not sep:
-            raise ValueError(f"Invalid front matter line: {line}")
-        meta[key.strip()] = value.strip()
-    return meta, body.strip()
+        if match := PROPERTY_RE.match(line):
+            entries.append((match.group(1).strip(), [line]))
+        elif entries:
+            entries[-1][1].append(line)
+        elif line.strip():
+            raise ValueError(f"has a line at the top that can't be read: {line}")
+    return entries
+
+
+def read_value(lines: list[str]) -> str:
+    first = lines[0].partition(":")[2].strip()
+    rest = [line.strip() for line in lines[1:] if line.strip()]
+    if first in (">", ">-", ">+", "|", "|-", "|+"):
+        return " ".join(rest)
+    value = " ".join([first, *rest]) if first else ""
+    if len(value) > 1 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    if len(value) > 1 and value[0] == value[-1] == '"':
+        try:
+            return str(json.loads(value))
+        except ValueError:
+            return value[1:-1]
+    return value
+
+
+def write_value(value: str) -> str:
+    """Quotes a value when Obsidian would otherwise misread it."""
+    return value if PLAIN_VALUE_RE.fullmatch(value) else json.dumps(value, ensure_ascii=False)
+
+
+def set_properties(content: str, values: dict[str, str]) -> str:
+    """Returns the top of a post with some values changed and all others kept."""
+    match = FRONT_MATTER_RE.match(content.strip())
+    entries = split_properties(match.group(1)) if match else []
+    written = {key: [f"{key}: {write_value(value)}".rstrip()] for key, value in values.items()}
+    lines = [line for key, old in entries for line in written.pop(key, old)]
+    lines += [line for new in written.values() for line in new]
+    return "---\n" + "\n".join(lines) + "\n---\n"
 
 
 def filename_to_slug(filename: str) -> str:
@@ -92,139 +141,100 @@ def slugify(value: str) -> str:
     return slug or "post"
 
 
-def validate_date(value: str, path: Path) -> None:
+def validate_date(value: str) -> None:
     try:
         valid = date.fromisoformat(value).isoformat() == value
     except ValueError:
         valid = False
     if not valid:
-        raise ValueError(f"{path} needs a real date written as YYYY-MM-DD, not: {value}")
+        raise ValueError(f"needs a real date written as YYYY-MM-DD, not: {value}")
+
+
+def slug_of(filename: str) -> str:
+    return slugify(filename_to_slug(filename))
+
+
+def read_post(path: Path) -> Post:
+    meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
+    title = meta.get("title", "")
+    if not title:
+        raise ValueError("needs a title")
+    post_date = meta.get("date", "").partition("T")[0]
+    if not post_date:
+        raise ValueError("needs a date")
+    validate_date(post_date)
+    return Post(
+        source=path,
+        slug=slug_of(path.name),
+        title=title,
+        date=post_date,
+        description=meta.get("description") or title,
+        body=body,
+    )
+
+
+def load_site() -> tuple[list[Post], dict[str, str]]:
+    """Reads every post. Files that are not ready are left out, with the reason."""
+    posts: list[Post] = []
+    problems: dict[str, str] = {}
+    slugs: dict[str, str] = {}
+    for path in sorted(CONTENT_DIR.glob("*.md")):
+        try:
+            post = read_post(path)
+        except (ValueError, OSError) as exc:
+            problems[path.name] = str(exc)
+            continue
+        if other := slugs.get(post.slug):
+            problems[path.name] = f"has the same web address as {other}"
+            continue
+        slugs[post.slug] = path.name
+        posts.append(post)
+    posts.sort(key=lambda post: (post.date, post.slug), reverse=True)
+
+    by_name = {unicodedata.normalize("NFC", post.source.stem).lower(): post for post in posts}
+
+    def find_post(target: str) -> tuple[str, str] | None:
+        name = unicodedata.normalize("NFC", Path(unquote(target)).name).removesuffix(".md").lower()
+        found = by_name.get(name)
+        return (found.path, found.title) if found else None
+
+    for post in posts:
+        images: dict[str, Path] = {}
+
+        def find_image(target: str, images: dict[str, Path] = images) -> str | None:
+            path = locate_image(target)
+            if path is None:
+                return None
+            images[path.name] = path
+            return f"/images/{quote(path.name)}"
+
+        renderer = Renderer(find_image, find_post)
+        post.html = renderer.render(post.body)
+        post.images = list(images.values())
+        post.warnings = renderer.warnings
+        post.linked = renderer.linked
+    return posts, problems
 
 
 def load_posts() -> list[Post]:
-    posts: list[Post] = []
-    for path in sorted(CONTENT_DIR.glob("*.md")):
-        meta, body = parse_front_matter(path.read_text())
-        title = meta.get("title")
-        post_date = meta.get("date")
-        description = meta.get("description")
-        if not title or not post_date or not description:
-            raise ValueError(f"{path} must define title, date, and description")
-        validate_date(post_date, path)
-        posts.append(
-            Post(
-                slug=filename_to_slug(path.name),
-                title=title,
-                date=post_date,
-                description=description,
-                body=body,
-            )
-        )
-    posts.sort(key=lambda post: (post.date, post.slug), reverse=True)
-    return posts
+    return load_site()[0]
 
 
-def render_inline(text: str) -> str:
-    pieces: list[str] = []
-    last = 0
-    for match in INLINE_LINK_RE.finditer(text):
-        start, end = match.span()
-        pieces.append(html.escape(text[last:start]))
-        label, url = match.groups()
-        safe_label = html.escape(label)
-        safe_url = html.escape(url, quote=True)
-        pieces.append(f'<a href="{safe_url}">{safe_label}</a>')
-        last = end
-    pieces.append(html.escape(text[last:]))
-    return "".join(pieces)
+def locate_image(target: str) -> Path | None:
+    """Finds an image the way Obsidian does: by its path, or by name in any folder."""
+    if Path(target).suffix.lower() not in IMAGE_TYPES:
+        return None
+    for name in (target, unquote(target)):
+        path = (CONTENT_DIR / name).resolve()
+        if path.is_file() and path.is_relative_to(CONTENT_DIR):
+            return path
+    name = Path(unquote(target)).name
+    matches = (path for path in sorted(CONTENT_DIR.rglob("*")) if path.name == name and path.is_file())
+    return next((path for path in matches if not is_hidden(path)), None)
 
 
-def render_code_block(lines: list[str]) -> str:
-    code = "\n".join(html.escape(line) for line in lines)
-    return f"      <pre><code>{code}</code></pre>"
-
-
-def wrap(tag: str, content: str, indent: str = "      ") -> str:
-    return f"{indent}<{tag}>{content}</{tag}>"
-
-
-def render_list(items: list[str]) -> str:
-    rendered = "\n".join(wrap("li", render_inline(item), "        ") for item in items)
-    return wrap("ul", f"\n{rendered}\n      ")
-
-
-def render_heading(level: int, text: str) -> str:
-    return wrap(f"h{min(max(level, 1), 6)}", render_inline(text))
-
-
-def markdown_to_html(body: str) -> str:
-    lines = body.splitlines()
-    output: list[str] = []
-    paragraph_lines: list[str] = []
-    list_items: list[str] = []
-    code_lines: list[str] = []
-    in_code_block = False
-
-    def flush_paragraph() -> None:
-        nonlocal paragraph_lines
-        if paragraph_lines:
-            text = " ".join(line.strip() for line in paragraph_lines)
-            output.append(wrap("p", render_inline(text)))
-            paragraph_lines = []
-
-    def flush_list() -> None:
-        nonlocal list_items
-        if list_items:
-            output.append(render_list(list_items))
-            list_items = []
-
-    for raw_line in lines:
-        line = raw_line.rstrip()
-        stripped = line.strip()
-
-        if stripped.startswith("```"):
-            flush_paragraph()
-            flush_list()
-            if in_code_block:
-                output.append(render_code_block(code_lines))
-                code_lines = []
-                in_code_block = False
-            else:
-                in_code_block = True
-            continue
-
-        if in_code_block:
-            code_lines.append(raw_line)
-            continue
-
-        if not stripped:
-            flush_paragraph()
-            flush_list()
-            continue
-
-        heading_match = re.match(r"^(#{1,6})\s+(.*)$", stripped)
-        if heading_match:
-            flush_paragraph()
-            flush_list()
-            hashes, heading_text = heading_match.groups()
-            output.append(render_heading(len(hashes), heading_text))
-            continue
-
-        list_match = re.match(r"^[-*]\s+(.*)$", stripped)
-        if list_match:
-            flush_paragraph()
-            list_items.append(list_match.group(1))
-            continue
-
-        paragraph_lines.append(stripped)
-
-    flush_paragraph()
-    flush_list()
-
-    if in_code_block:
-        output.append(render_code_block(code_lines))
-
-    return "\n\n".join(output)
+def is_hidden(path: Path) -> bool:
+    return any(part.startswith(".") for part in path.relative_to(CONTENT_DIR).parts)
 
 
 def asset_url(name: str) -> str:
@@ -305,7 +315,7 @@ def render_post(post: Post) -> str:
     main = f'''      <article class="post-entry">
 {render_post_row(post, "/", heading=True)}
         <div class="post-body">
-{markdown_to_html(post.body)}
+{post.html}
 
           <a href="/" class="back-link">← Back to posts</a>
         </div>
@@ -332,7 +342,8 @@ def render_rss(posts: list[Post]) -> str:
         description = xml_escape(post.description)
         title = xml_escape(post.title)
         link = xml_escape(post.absolute_url)
-        body_html = markdown_to_html(post.body)
+        # Feed readers show posts away from the site, so they need full addresses.
+        body_html = re.sub(r'( (?:href|src)=")/', rf"\g<1>{SITE_URL}/", post.html)
         items.append(
             f'''    <item>
       <title>{title}</title>
@@ -357,19 +368,41 @@ def render_rss(posts: list[Post]) -> str:
 '''
 
 
-def generate_site() -> list[Post]:
-    POST_DIR.mkdir(parents=True, exist_ok=True)
-    posts = load_posts()
-    for post in posts:
-        post.output_path.write_text(render_post(post))
-    INDEX_PATH.write_text(render_index(posts))
-    RSS_PATH.write_text(render_rss(posts))
-    return posts
+def generate_site() -> tuple[list[Post], dict[str, str]]:
+    posts, problems = load_site()
+    # Both folders hold only generated files, so anything left over is out of date.
+    write_folder(POST_DIR, {f"{post.slug}.html": render_post(post).encode() for post in posts}, "*.html")
+    write_folder(IMAGE_DIR, {path.name: path.read_bytes() for post in posts for path in post.images}, "*")
+    INDEX_PATH.write_text(render_index(posts), encoding="utf-8")
+    RSS_PATH.write_text(render_rss(posts), encoding="utf-8")
+    return posts, problems
+
+
+def write_folder(folder: Path, files: dict[str, bytes], pattern: str) -> None:
+    for old in folder.glob(pattern):
+        if old.name not in files:
+            old.unlink()
+    if files:
+        folder.mkdir(exist_ok=True)
+    for name, data in files.items():
+        (folder / name).write_bytes(data)
+
+
+def prune_images() -> None:
+    """Deletes images that no post uses. Only for the temporary copy made when publishing."""
+    used = {path for post in load_posts() for path in post.images}
+    for path in CONTENT_DIR.rglob("*"):
+        if path.suffix.lower() in IMAGE_TYPES and path not in used:
+            path.unlink()
 
 
 def main() -> None:
-    posts = generate_site()
+    if "--prune-images" in sys.argv[1:]:
+        prune_images()
+    posts, problems = generate_site()
     print(f"Generated {len(posts)} post(s), index.html, and rss.xml")
+    for name, problem in problems.items():
+        print(f"Left out {name}: it {problem}")
 
 
 if __name__ == "__main__":
