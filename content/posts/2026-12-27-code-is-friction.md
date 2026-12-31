@@ -1,9 +1,9 @@
 ---
 title: human out of the loop
 date: 2026-12-27
-description: code is friction
+description: human out of the loop
 ---
-I've been writing software for quite a few years now, and initially I brushed off the capabilities of LLMs to write good readable software, I was not convinced that writing code "by-hand" would be phased out, as it sounded way too outlandish of a claim, or maybe the claims weren't outlandish but I choose to look the other way because it's bit uncomfortable to just watch at the screen while a language model does all the "specialized" work I've been training all these years to be good at. 
+I've been writing software for quite a few years now, and initially I brushed off the capabilities of LLMs to write good readable software, I was not convinced that writing code "by-hand" would be phased out, as it sounded way too outlandish of a claim, or maybe the claims weren't outlandish but I choose to look the other way because it's bit uncomfortable to just watch at the screen while a language model does all the "specializped" work I've been training all these years to be good at. 
 
 I don't think it can be overstated how the process of writing software has been completely overhauled in such short time. It's all so fundamentally different now. In the old world (just couple of years ago if not less) I loved writing code "by hand", I loved hunting down solutions on stack-overflow, I loved knowing all the shortcuts of an IDE, I loved going out for a walk to debug a issue in my head, and now It's all so fundamentally different.
 
